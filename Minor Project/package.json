@@ -1,0 +1,9 @@
+{
+  "name": "lecturelens",
+  "version": "2.5.0",
+  "description": "AI Study & Meeting Notes + Practice Test Engine",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

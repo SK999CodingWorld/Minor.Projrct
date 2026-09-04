@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LectureLens — AI Study & Meeting Notes</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f59e0b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z'%3E%3C/path%3E%3Cpath d='M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z'%3E%3C/path%3E%3C/svg%3E">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Pure CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Top Navigation Bar -->
+    <header class="navbar">
+      <div class="navbar-inner">
+        
+        <!-- Left Brand & Breadcrumbs -->
+        <div style="display: flex; align-items: center; gap: 16px;">
+          <div id="navBrand" class="brand-link" style="cursor: pointer;">
+            <div class="brand-icon">
+              <span class="brand-dot"></span>
+            </div>
+            <div class="brand-text-wrap">
+              <span class="brand-name">LECTURE<span>LENS</span></span>
+              <span class="brand-tagline">AI Study & Meeting Engine</span>
+            </div>
+          </div>
+
+          <div id="navBreadcrumb" style="display: none; align-items: center; gap: 8px; font-size: 12px; border-left: 1px solid var(--border-subtle); padding-left: 14px;">
+            <button onclick="navigateTo('dashboard')" class="back-link">Dashboard</button>
+            <span style="color: var(--text-subtle);">/</span>
+            <span id="breadcrumbTitle" style="color: var(--text-main); font-weight: 600; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Session Title</span>
+          </div>
+        </div>
+
+        <!-- Center Search Bar -->
+        <div class="nav-search">
+          <svg class="nav-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" id="navSearchInput" class="nav-search-input" placeholder="Search lectures, exam concepts, action items...">
+        </div>
+
+        <!-- Right Action Buttons -->
+        <div class="nav-actions">
+          <button id="navDashboardBtn" class="nav-btn nav-btn-subtle" title="All notes">
+            📚 Sessions
+          </button>
+          <button id="navPracticeTestsBtn" class="nav-btn nav-btn-subtle" title="Practice tests & flashcards">
+            📝 Practice Tests
+          </button>
+          <button onclick="toggleQADrawer()" class="nav-btn nav-btn-subtle" title="Ask AI grounded in your notes">
+            ✨ Ask AI
+          </button>
+          <button onclick="openUploadModal()" class="nav-btn nav-btn-primary" title="Upload audio, video, or PDF">
+            + New Session
+          </button>
+        </div>
+
+      </div>
+    </header>
+
+    <!-- Main Content Shell -->
+    <main class="main-content">
+
+      <!-- ====================================================================
+           VIEW 1: SESSIONS DASHBOARD
+           ==================================================================== -->
+      <section id="dashboardView">
+        
+        <!-- Hero & KPI Metrics -->
+        <div class="dashboard-hero">
+          <div>
+            <div class="hero-subtitle">
+              <span>●</span> Knowledge Vault & Synthesis
+            </div>
+            <h1 class="hero-title">Study & Meeting Sessions</h1>
+            <p class="hero-desc">
+              Transcribe, distill, and query lectures with structured notes, AI practice quizzes, and exam cheat sheets.
+            </p>
+          </div>
+
+          <div class="kpi-container">
+            <div class="kpi-card">
+              <div id="kpiHours" class="kpi-val">0h</div>
+              <div class="kpi-label">Recorded</div>
+            </div>
+            <div class="kpi-card">
+              <div id="kpiExam" class="kpi-val amber">0</div>
+              <div class="kpi-label">Exam Concepts</div>
+            </div>
+            <div class="kpi-card">
+              <div id="kpiTasks" class="kpi-val emerald">0</div>
+              <div class="kpi-label">Open Tasks</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter Controls Bar -->
+        <div class="filter-bar">
+          <div class="filter-top-row">
+            
+            <!-- Type Tabs -->
+            <div class="segmented-control">
+              <button class="segmented-btn active" data-type="all">All Sessions</button>
+              <button class="segmented-btn class-tab" data-type="class">🎓 Classes</button>
+              <button class="segmented-btn meeting-tab" data-type="meeting">👥 Meetings</button>
+            </div>
+
+            <!-- Sort Select -->
+            <div class="sort-wrap">
+              <span>Sort by:</span>
+              <select id="sortSelect" class="sort-select">
+                <option value="newest">Newest First</option>
+                <option value="oldest">Oldest First</option>
+                <option value="duration_desc">Duration (Longest)</option>
+                <option value="duration_asc">Duration (Shortest)</option>
+                <option value="title">Title (A-Z)</option>
+              </select>
+            </div>
+
+          </div>
+
+          <!-- Subject Tag Pills -->
+          <div class="tags-row">
+            <span class="tags-label">TAGS:</span>
+            <button class="tag-pill active">All</button>
+            <button class="tag-pill">Computer Science</button>
+            <button class="tag-pill">Economics</button>
+            <button class="tag-pill">Product & Engineering</button>
+          </div>
+        </div>
+
+        <!-- Sessions Grid Container -->
+        <div id="sessionsGrid" class="sessions-grid"></div>
+
+      </section>
+
+      <!-- ====================================================================
+           VIEW 2: SESSION DETAIL & NOTES VIEW
+           ==================================================================== -->
+      <section id="detailView" style="display: none;">
+        
+        <!-- Header & Action Links -->
+        <div class="detail-header">
+          <div class="detail-top-nav">
+            <button onclick="navigateTo('dashboard')" class="back-link">
+              ← Back to Sessions
+            </button>
+            <div class="detail-actions">
+              <button onclick="navigateTo('test')" class="nav-btn nav-btn-primary" style="padding: 6px 12px; font-size: 11px;">
+                📝 Practice Test / Quiz
+              </button>
+              <button onclick="navigateTo('export')" class="nav-btn nav-btn-subtle" style="padding: 6px 12px; font-size: 11px;">
+                📄 Study Notes / Export
+              </button>
+              <button onclick="toggleQADrawer()" class="nav-btn nav-btn-subtle" style="padding: 6px 12px; font-size: 11px;">
+                ✨ Ask Notes
+              </button>
+            </div>
+          </div>
+
+          <div class="detail-meta-badges">
+            <span id="detailTypeBadge" class="badge-type class">Class</span>
+            <span id="detailSubjectBadge" class="meta-pill">Computer Science</span>
+            <span id="detailDurationBadge" class="meta-pill">58 mins</span>
+            <span id="detailDateBadge" class="meta-pill">Sep 02, 2026</span>
+          </div>
+
+          <h1 id="detailHeading" class="detail-title">Session Title</h1>
+
+          <div class="detail-instructors">
+            <span>Speaker / Host: <strong id="detailInstructor">Instructor Name</strong></span>
+            <span>•</span>
+            <span>Participants: <span id="detailAttendees" style="color: var(--text-muted);">Attendees</span></span>
+          </div>
+        </div>
+
+        <!-- Detail Layout (Sticky Sidebar + Main Content) -->
+        <div class="detail-layout">
+          
+          <!-- Sticky Left Sidebar Navigation -->
+          <aside class="detail-sidebar">
+            <div class="sidebar-nav-card">
+              <div class="sidebar-nav-title">Navigation</div>
+              <a href="#section-tldr" class="sidebar-nav-item active">⚡ Executive TL;DR</a>
+              <a href="#section-summary" class="sidebar-nav-item">📋 Summary Takeaways</a>
+              <a href="#section-concepts" class="sidebar-nav-item">💡 Key Concepts & Math</a>
+              <a href="#section-actions" class="sidebar-nav-item">☑ Action Items</a>
+              <a href="#section-questions" class="sidebar-nav-item">❓ Open Questions</a>
+              <a href="#section-transcript" class="sidebar-nav-item">🎙 Full Transcript</a>
+            </div>
+
+            <div class="sidebar-nav-card" style="margin-top: 16px; font-size: 12px;">
+              <div class="sidebar-nav-title">Quick Study Tools</div>
+              <button onclick="navigateTo('test')" class="nav-btn nav-btn-primary" style="width: 100%; justify-content: center; font-size: 11px; margin-top: 6px;">
+                Take Practice Test
+              </button>
+              <button onclick="navigateTo('export')" class="nav-btn nav-btn-subtle" style="width: 100%; justify-content: center; font-size: 11px; margin-top: 6px;">
+                View Cheat Sheet
+              </button>
+            </div>
+          </aside>
+
+          <!-- Main Scrollable Column -->
+          <div class="detail-main-content">
+            
+            <!-- Prominent TL;DR Card -->
+            <div id="section-tldr" class="tldr-box">
+              <div class="tldr-badge">⚡ Executive Synthesis</div>
+              <p id="detailTldrText" class="tldr-text">TL;DR content will be loaded here.</p>
+              <div id="detailTldrQuote" class="tldr-quote"></div>
+            </div>
+
+            <!-- Summary Section -->
+            <section id="section-summary">
+              <div class="section-header">
+                <div class="section-header-left">
+                  <div class="section-icon-box">📋</div>
+                  <h3 class="section-title">Summary & Core Points</h3>
+                </div>
+                <div class="segmented-control">
+                  <button onclick="AppState.summaryMode='1min'; renderSummarySection(AppState.sessions.find(s=>s.id===AppState.activeSessionId));" class="segmented-btn active" id="btnSummary1Min">1-Min Takeaways</button>
+                  <button onclick="AppState.summaryMode='detailed'; renderSummarySection(AppState.sessions.find(s=>s.id===AppState.activeSessionId));" class="segmented-btn" id="btnSummaryDetailed">Detailed Breakdown</button>
+                </div>
+              </div>
+              <div id="summaryContent"></div>
+            </section>
+
+            <!-- Key Concepts Section -->
+            <section id="section-concepts">
+              <div class="section-header">
+                <div class="section-header-left">
+                  <div class="section-icon-box">💡</div>
+                  <h3 class="section-title">Key Concepts & Formulas</h3>
+                  <span id="conceptsCount" class="section-count">(0)</span>
+                </div>
+                <button onclick="AppState.examOnlyConcepts=!AppState.examOnlyConcepts; renderKeyConceptsSection(AppState.sessions.find(s=>s.id===AppState.activeSessionId)); this.classList.toggle('active', AppState.examOnlyConcepts);" class="nav-btn nav-btn-subtle" style="font-size: 11px; padding: 4px 8px;">
+                  ★ Exam Flagged Only
+                </button>
+              </div>
+              <div id="conceptsGrid" class="concepts-grid"></div>
+            </section>
+
+            <!-- Decisions Section (Meetings Only) -->
+            <section id="decisionsSectionWrapper" style="display: none;">
+              <div class="section-header">
+                <div class="section-header-left">
+                  <div class="section-icon-box indigo">⚡</div>
+                  <h3 class="section-title">Key Decisions & Consensus</h3>
+                </div>
+              </div>
+              <div id="decisionsList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </section>
+
+            <!-- Action Items Section -->
+            <section id="section-actions">
+              <div class="section-header">
+                <div class="section-header-left">
+                  <div class="section-icon-box emerald">☑</div>
+                  <h3 class="section-title">Action Items & Deliverables</h3>
+                </div>
+              </div>
+              <div id="actionItemsList" class="checklist-container"></div>
+            </section>
+
+            <!-- Open Questions Section -->
+            <section id="section-questions">
+              <div class="section-header">
+                <div class="section-header-left">
+                  <div class="section-icon-box">❓</div>
+                  <h3 class="section-title">Open Questions & Follow-ups</h3>
+                </div>
+              </div>
+              <div id="openQuestionsList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+            </section>
+
+            <!-- Transcript Section -->
+            <section id="section-transcript">
+              <div class="section-header">
+                <div class="section-header-left">
+                  <div class="section-icon-box">🎙</div>
+                  <h3 class="section-title">Full Session Transcript</h3>
+                </div>
+              </div>
+              <div id="transcriptDialogue" style="display: flex; flex-direction: column; gap: 10px; max-height: 480px; overflow-y: auto; padding-right: 6px;"></div>
+            </section>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           VIEW 3: [NEW] PRACTICE TEST & QUIZ GENERATOR VIEW
+           ==================================================================== -->
+      <section id="testView" style="display: none;">
+        
+        <div class="quiz-view-container">
+          
+          <!-- Quiz Hub Header -->
+          <div class="quiz-hub-header">
+            <div>
+              <div class="quiz-badge">📝 AI PRACTICE TEST ENGINE</div>
+              <h1 class="quiz-hub-title">Practice Test & Exam Simulator</h1>
+              <p id="testSessionTitle" class="quiz-hub-desc" style="font-weight: 600; color: var(--text-bright);">Session Title</p>
+              <div style="display: flex; align-items: center; gap: 12px; margin-top: 8px; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono);">
+                <span id="testQuestionCount">4 Questions Generated</span>
+                <span>•</span>
+                <span id="testCardCount">5 Flashcards Available</span>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button onclick="initTestGenerator()" class="nav-btn nav-btn-primary">
+                ⚡ Regenerate Test
+              </button>
+              <button onclick="navigateTo('detail')" class="nav-btn nav-btn-subtle">
+                ← Back to Notes
+              </button>
+            </div>
+          </div>
+
+          <!-- Mode Switcher: Quiz vs Flashcards -->
+          <div class="test-mode-selector">
+            <button id="modeBtnQuiz" onclick="setTestMode('quiz')" class="test-mode-btn active">
+              🎯 Multiple Choice Quiz
+            </button>
+            <button id="modeBtnCards" onclick="setTestMode('flashcards')" class="test-mode-btn">
+              🗂 3D Flip Flashcards
+            </button>
+          </div>
+
+          <!-- MODE A: Interactive Multiple Choice Quiz -->
+          <div id="quizModeContainer">
+            <div id="quizQuestionCard" class="quiz-card"></div>
+          </div>
+
+          <!-- MODE B: Interactive 3D Flip Flashcards -->
+          <div id="flashcardModeContainer" style="display: none;">
+            
+            <div class="flashcard-stage" onclick="toggleFlashcardFlip()">
+              <div id="flashcardInner" class="flashcard-inner">
+                
+                <!-- Front Face -->
+                <div class="flashcard-face flashcard-front">
+                  <div id="cardFrontCategory" style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--accent-amber); text-transform: uppercase;">
+                    Concept Term
+                  </div>
+                  <div id="cardFrontTerm" style="font-size: 24px; font-weight: 800; color: var(--text-bright); max-width: 480px; line-height: 1.3;">
+                    Backpropagation
+                  </div>
+                  <div style="font-size: 11px; color: var(--text-subtle); margin-top: 14px;">
+                    (Click anywhere or press Space to reveal explanation)
+                  </div>
+                </div>
+
+                <!-- Back Face -->
+                <div class="flashcard-face flashcard-back">
+                  <div style="font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: var(--status-emerald); text-transform: uppercase;">
+                    Definition & Core Formula
+                  </div>
+                  <div id="cardBackDef" style="font-size: 14px; line-height: 1.6; color: var(--text-main); max-width: 500px; white-space: pre-line;">
+                    Definition content here...
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- Flashcard Controls -->
+            <div class="flashcard-controls">
+              <button onclick="prevFlashcard()" class="nav-btn nav-btn-subtle" style="padding: 8px 14px;">
+                ← Previous
+              </button>
+              <button onclick="toggleFlashcardFlip()" class="nav-btn nav-btn-primary" style="padding: 8px 18px;">
+                🔄 Flip Card (Space)
+              </button>
+              <button onclick="nextFlashcard()" class="nav-btn nav-btn-subtle" style="padding: 8px 14px;">
+                Next →
+              </button>
+            </div>
+
+            <div style="text-align: center; margin-top: 12px; font-family: var(--font-mono); font-size: 12px; color: var(--text-subtle);">
+              <span id="cardCounter">Card 1 of 5</span> • Tip: Use Arrow keys to navigate cards
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ====================================================================
+           VIEW 4: STUDY NOTES / EXPORT VIEW
+           ==================================================================== -->
+      <section id="exportView" style="display: none;">
+        
+        <div class="no-print" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding: 14px 20px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg);">
+          <button onclick="navigateTo('detail')" class="back-link">
+            ← Back to Session Notes
+          </button>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button onclick="copyMarkdownExport()" class="nav-btn nav-btn-subtle">
+              📋 Copy Markdown
+            </button>
+            <button onclick="downloadMarkdownExport()" class="nav-btn nav-btn-subtle">
+              💾 Download .MD
+            </button>
+            <button onclick="window.print()" class="nav-btn nav-btn-primary">
+              🖨 Print / PDF
+            </button>
+          </div>
+        </div>
+
+        <!-- Printable Document Canvas -->
+        <article class="print-document" style="background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-xl); padding: 40px; display: flex; flex-direction: column; gap: 28px;">
+          <div style="border-bottom: 1px solid var(--border-subtle); padding-bottom: 20px;">
+            <div style="font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--accent-amber); font-weight: 700; margin-bottom: 4px;">
+              LectureLens Compiled Study Notes
+            </div>
+            <h1 id="exportDocTitle" style="font-size: 28px; font-weight: 800; color: var(--text-bright);">Session Title</h1>
+            <p id="exportDocMeta" style="font-size: 12px; color: var(--text-muted); margin-top: 6px;">Metadata</p>
+          </div>
+
+          <div>
+            <h3 style="font-size: 14px; font-weight: 700; text-transform: uppercase; color: var(--accent-amber); margin-bottom: 8px;">
+              Executive Synthesis
+            </h3>
+            <p id="exportDocTldr" style="font-size: 14px; line-height: 1.6; color: var(--text-main);">TL;DR</p>
+          </div>
+
+          <div>
+            <h3 style="font-size: 16px; font-weight: 700; color: var(--text-bright); margin-bottom: 14px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px;">
+              Key Concepts & Formulas
+            </h3>
+            <div id="exportDocConcepts" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px;"></div>
+          </div>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- ====================================================================
+         MODALS & DRAWERS
+         ==================================================================== -->
+
+    <!-- Upload / New Session Modal -->
+    <div id="uploadModal" class="modal-backdrop" style="display: none;">
+      <div class="modal-window">
+        <div class="modal-header">
+          <h3 style="font-size: 16px; font-weight: 700; color: var(--text-bright);">+ New Lecture or Meeting</h3>
+          <button onclick="closeUploadModal()" style="color: var(--text-muted); font-size: 16px; padding: 4px;">✕</button>
+        </div>
+
+        <div id="uploadFormContainer" class="modal-body">
+          <div style="border: 2px dashed var(--border-medium); border-radius: var(--radius-lg); padding: 32px 16px; text-align: center; background: rgba(12, 14, 20, 0.4);">
+            <div style="font-size: 32px; margin-bottom: 8px;">📁</div>
+            <div style="font-weight: 600; color: var(--text-bright);">Drag & drop audio, video, or PDF</div>
+            <div style="font-size: 11px; color: var(--text-subtle); margin-top: 2px;">MP3, WAV, M4A, MP4, or lecture PDF slides</div>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 11px; font-family: var(--font-mono); color: var(--text-subtle); margin-bottom: 4px; text-transform: uppercase;">Session Title</label>
+            <input type="text" id="uploadTitleInput" class="nav-search-input" placeholder="e.g. CS 229: Backpropagation & Loss Landscapes">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label style="display: block; font-size: 11px; font-family: var(--font-mono); color: var(--text-subtle); margin-bottom: 4px; text-transform: uppercase;">Speaker / Host</label>
+              <input type="text" id="uploadInstructorInput" class="nav-search-input" placeholder="e.g. Prof. Chen">
+            </div>
+            <div>
+              <label style="display: block; font-size: 11px; font-family: var(--font-mono); color: var(--text-subtle); margin-bottom: 4px; text-transform: uppercase;">Subject Tag</label>
+              <input type="text" id="uploadSubjectInput" class="nav-search-input" placeholder="e.g. Computer Science">
+            </div>
+          </div>
+
+          <div>
+            <label style="display: block; font-size: 11px; font-family: var(--font-mono); color: var(--text-subtle); margin-bottom: 6px; text-transform: uppercase;">Type</label>
+            <div style="display: flex; gap: 12px; font-size: 13px;">
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="radio" name="uploadSessionType" value="class" checked> Academic Class
+              </label>
+              <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+                <input type="radio" name="uploadSessionType" value="meeting"> Team Meeting
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <div id="uploadProgressContainer" class="modal-body" style="display: none; text-align: center; padding: 40px 20px;">
+          <div style="font-size: 32px; margin-bottom: 12px;">⚡</div>
+          <h4 id="pipelineStatusText" style="font-size: 15px; font-weight: 700; color: var(--text-bright);">Processing notes...</h4>
+          <p style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Running speech recognition, concept distillation, and quiz synthesis.</p>
+          <div class="quiz-progress-bar" style="margin-top: 20px;">
+            <div id="pipelineProgressBar" class="quiz-progress-fill" style="width: 20%;"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button onclick="closeUploadModal()" class="nav-btn nav-btn-subtle">Cancel</button>
+          <button onclick="startUploadProcessing()" class="nav-btn nav-btn-primary">Generate Notes & Quiz</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating "Ask AI" Drawer -->
+    <div id="qaDrawer" class="qa-drawer" style="display: none;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <span style="color: var(--accent-amber); font-size: 16px;">✨</span>
+          <strong style="font-size: 13px; color: var(--text-bright);">Ask Your Notes</strong>
+        </div>
+        <button onclick="toggleQADrawer()" style="color: var(--text-muted); font-size: 14px; padding: 2px;">✕</button>
+      </div>
+
+      <div id="qaMessages" style="flex: 1; padding: 14px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+        <div style="align-self: flex-start; background: var(--bg-surface-elevated); border: 1px solid var(--border-subtle); color: var(--text-main); padding: 10px 12px; border-radius: 12px; font-size: 12px; line-height: 1.5;">
+          Hello! I am your LectureLens assistant. You can ask anything about your lecture notes, upcoming assignments, or exam concepts!
+        </div>
+      </div>
+
+      <div style="padding: 8px 12px; background: rgba(12, 14, 20, 0.4); border-top: 1px solid var(--border-subtle); display: flex; gap: 6px; overflow-x: auto;">
+        <button onclick="sendQAMessage('What assignments were given?')" class="tag-pill" style="font-size: 10px;">Due dates?</button>
+        <button onclick="sendQAMessage('Which concepts are flagged for the exam?')" class="tag-pill" style="font-size: 10px;">Exam formulas?</button>
+        <button onclick="sendQAMessage('Summarize key decisions')" class="tag-pill" style="font-size: 10px;">Decisions?</button>
+      </div>
+
+      <form onsubmit="event.preventDefault(); sendQAMessage();" style="padding: 10px 12px; border-top: 1px solid var(--border-subtle); display: flex; gap: 8px; background: var(--bg-canvas);">
+        <input type="text" id="qaInput" class="nav-search-input" placeholder="Ask a question..." style="font-size: 12px;">
+        <button type="submit" class="nav-btn nav-btn-primary" style="padding: 6px 12px;">Send</button>
+      </form>
+    </div>
+
+    <!-- Floating Action Button for QA -->
+    <button id="qaTrigger" onclick="toggleQADrawer()" class="qa-floating-trigger" title="Ask AI about your notes">
+      <span>✨</span>
+      <span>Ask Notes</span>
+    </button>
+
+    <!-- Toast Notifications Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- Footer -->
+    <footer class="no-print" style="margin-top: auto; border-top: 1px solid var(--border-subtle); padding: 20px; text-align: center; font-size: 11px; color: var(--text-subtle);">
+      <div style="max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px;">
+        <div><strong>LectureLens v2.5</strong> • Pure HTML & CSS Study Tool Architecture with Practice Quiz Engine</div>
+        <div>Offline-first • Zero external runtime dependencies</div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- Pure Vanilla JS Application Controller -->
+  <script src="app.js"></script>
+</body>
+</html>
