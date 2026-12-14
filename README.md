@@ -1,114 +1,112 @@
-# ⚡ GigaChad AI — Autonomous Meeting & Class Notes Summarizer Agent
+# GigaChad AI Notes Agent
 
-An end-to-end AI Agent that converts recorded meetings, classroom lectures, PDF documents, and raw transcripts into structured topic-wise notes, executive summaries, action items, study flashcards, and downloadable reports. Built with **Python, OpenAI Whisper, Google Gemini (`google-genai`), Flask, SQLite, ReportLab, and a Tailwind CSS Web Dashboard**.
+An AI-assisted workspace for turning meetings, lectures, and documents into organized notes and study materials. The app combines a Flask and SQLite backend with a browser interface. Audio transcription runs locally with Whisper; note generation and study tools use the Google Gemini API.
 
----
+**Repository:** [SK999CodingWorld/Minor.Projrct](https://github.com/SK999CodingWorld/Minor.Projrct)  
+**Local address:** <http://127.0.0.1:5000>
 
-## ✨ Key Features
-- **Local Speech-to-Text (`transcriber.py`)**: Uses OpenAI Whisper (`base` model by default) with automatic CPU `fp32` / GPU `fp16` detection and FFmpeg audio decoding.
-- **Autonomous Context Mode Detection (`agent.py`)**: Inspects the opening ~1,500 words of any session to classify it as a **Meeting** or **Class/Lecture**, dynamically routing to specialized system prompts (with manual override support).
-- **Map-Reduce Long-Transcript Engine (`chunker.py` + `agent.py`)**: Splits transcripts over 2,500 words into 2,500-word chunks with 200-word overlap, extracts structured insights with at most two concurrent chunk requests (**Map**), deduplicates tasks/decisions, and synthesizes a cohesive global title and summary (**Reduce**).
-- **Strict JSON Validation & Auto-Repair (`schemas.py` + `llm_client.py`)**: Enforces Pydantic schemas, provider-side response schemas plus JSON output (`application/json`), bounded retries and fallback model attempts, and automatic self-correction retries.
-- **Multi-Workspace Web UI (`frontend/index.html`)**: Includes a SaaS Landing Page, light-themed workspace, dedicated **Meetings & Video**, **PDF & Docs (with Interactive Q&A)**, and **ZeroGPT AI Writing & Detection** suites.
-- **Persistent SQLite History & Exports (`storage.py` + `exporter.py`)**: Saves all sessions locally in `backend/notes.db` and exports notes to **Markdown (`.md`)** and **PDF (`.pdf`)**.
+## Features
 
----
+- **Meetings:** Upload audio or video, paste a transcript, or provide a supported YouTube source. Whisper transcribes uploaded media locally; Gemini structures the result into a summary, topic notes, decisions, and action items.
+- **Documents:** Upload PDF or text material, create structured notes, and ask source-based questions.
+- **Study tools:** Generate flashcards from extracted key terms and definitions. Create quizzes from a topic, current document, or saved note; choose difficulty, question count, and an optional 5, 10, or 15 minute timer.
+- **Quiz review:** Answer one question at a time, see explanations for the correct and incorrect options, review missed questions, and retry. Quiz streaks and topic progress are stored in browser-local storage.
+- **Writing Lab:** Rewrite, paraphrase, summarize, translate, and review text with the available AI writing tools.
+- **Library and exports:** Search and filter saved notes, reopen previous sessions, and export notes to Markdown or PDF.
+- **Local persistence:** Notes and job checkpoints are stored in SQLite at `backend/notes.db`.
+- **Responsive interface:** Warm cream and forest green styling, image assets, and layouts for desktop and mobile.
 
-## 🏗️ System Architecture
+## Sign-in screen
+
+The sign-in screen is currently a **front-end preview only**. The email/password form does not authenticate users or send credentials. Use **Open local workspace** to continue. Do not enter real account credentials. User accounts and access control have not been implemented.
+
+## Architecture
 
 ```text
-[Audio Upload (MP3/WAV/M4A/MP4)]      [PDF / Pasted Transcript]
-               │                                  │
-               ▼                                  │
-     ┌───────────────────┐                        │
-     │  OpenAI Whisper   │                        │
-     │ (Local STT Model) │                        │
-     └─────────┬─────────┘                        │
-               └────────────────┬─────────────────┘
-                                ▼
-                     [Cleaned Raw Transcript]
-                                │
-                                ▼
-                 ┌─────────────────────────────┐
-                 │  Agent Mode Classifier      │
-                 │  (First 1,500 Words -> LLM) │
-                 └──────┬───────────────┬──────┘
-                        │               │
-             "meeting"  ▼               ▼  "class"
-               [meeting.txt]         [class.txt]
-                        └───────┬───────┘
-                                ▼
-                 ┌─────────────────────────────┐
-                 │  Overlapping Word Chunker   │
-                 │ (2,500 words / 200 overlap) │
-                 └──────────────┬──────────────┘
-                                │
-          ┌─────────────────────┼─────────────────────┐
-          ▼                     ▼                     ▼
-   [Chunk 1 (MAP)]       [Chunk 2 (MAP)]       [Chunk N (MAP)]
-          └─────────────────────┼─────────────────────┘
-                                ▼
-                 ┌─────────────────────────────┐
-                 │  REDUCE Phase (Merge Lists, │
-                 │  Dedupe + Final Summary)    │
-                 └──────────────┬──────────────┘
-                                │
-                                ▼
-                 ┌─────────────────────────────┐
-                 │ Pydantic Schema Validation  │
-                 └──────┬───────────────┬──────┘
-                        ▼               ▼
-              [SQLite (notes.db)]  [MD / PDF Exporter]
+Audio/video ──> Local Whisper transcription ──┐
+                                              ├─> Gemini processing ──> Structured notes
+PDF/text ─────────────────────────────────────┘                            │
+                                                                           ├─> SQLite history
+                                                                           ├─> Browser study tools
+                                                                           └─> Markdown / PDF export
 ```
 
----
+The backend uses bounded background processing: up to three worker threads and ten admitted jobs. Job state is checkpointed in SQLite. Queued jobs and jobs with saved transcript text can resume after a restart; an interrupted audio job may need the source file again if transcription had not yet been checkpointed.
 
-## 🚀 Setup & Installation (Windows)
+## Requirements
 
-### 1. Prerequisites
-- Python 3.10+
-- FFmpeg installed and added to system PATH (`winget install ffmpeg`)
-- Google Gemini API Key (Free tier from Google AI Studio)
+- Windows 10/11 (the included batch launchers target Windows)
+- Python 3.10 or newer
+- FFmpeg on `PATH` for audio/video transcription
+- A Google Gemini API key for AI summaries, document Q&A, quizzes, and writing tools
+- Node.js is optional and only needed for the JavaScript quiz check
 
-### 2. Configure Virtual Environment & Install Dependencies
+## Run locally on Windows
+
+Open PowerShell in the project root:
+
 ```powershell
-cd notes-agent
 python -m venv venv
-.\venv\Scripts\activate
+.\venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
+Copy-Item .env.example .env
 ```
 
-### 3. Configure `.env`
-Create a `.env` file in the `notes-agent/` root folder:
+Edit `.env` and add your Gemini key:
+
 ```env
-GEMINI_API_KEY=your_gemini_api_key_here
+GEMINI_API_KEY=your_gemini_api_key
 GEMINI_MODEL=gemini-flash-latest
 WHISPER_MODEL=base
+ADMIN_TOKEN=
 ```
 
-### 4. Run the Application
-Start the Flask backend server:
+`ADMIN_TOKEN` is optional. If set, it protects the database backup endpoint. Keep `.env` private and never commit your API key.
+
+Start the app with either:
+
 ```powershell
-python backend/app.py
+.\run_local.bat
 ```
-Open `http://127.0.0.1:5000` in your browser. Flask serves the frontend and API together. The normal startup binds to your computer only, with debug mode disabled.
 
----
+or:
 
-## Interactive exam practice
+```powershell
+.\venv\Scripts\python.exe backend\app.py
+```
 
-In **PDF & Docs**, use **Practice with a quiz** after summarizing a document, or enter an exam topic without uploading a file. Choose 3, 5, or 10 questions and a difficulty level, then click **Quiz me**.
+Then open <http://127.0.0.1:5000>. The normal server binds to loopback (`127.0.0.1`) and is intended for local use.
 
-- Questions appear one at a time with four clickable answers.
-- Choosing an answer reveals the correct option and a teaching explanation.
-- Finish to see your score, review each answer, or retry the same questions.
-- In document Q&A, choose **Quiz me** as the response style, or ask for a quiz in the question box.
-- Document quizzes use up to the first 40,000 characters; the UI discloses when context is shortened. Topic quizzes use general model knowledge. AI-generated answers should be checked against course materials.
-- Practice sessions stay in the browser and reset when a different document result is opened.
+For development, `.\dev_start.bat` runs the environment check and enables Flask's development reload behavior.
 
-## Offline regression checks
+## Configuration and local data
 
-Run these from `notes-agent/` with the virtual environment active:
+| Path | Purpose |
+| --- | --- |
+| `.env` | API key and local configuration; do not commit |
+| `backend/notes.db` | Saved notes and job checkpoints |
+| `backend/uploads/` | Temporary uploaded source files |
+| `backend/logs/` | Local application logs |
+| `frontend/assets/` | UI illustrations used by the frontend |
+
+Back up `backend/notes.db` if you need to preserve saved notes. The repository's `.gitignore` excludes the local database, uploads, logs, Python caches, virtual environments, `.env` files, and generated sample WAVs.
+
+The login screen does not provide security boundaries. The app has not been configured for public hosting or multiple users. Do not expose this development server directly to the internet.
+
+## Sample data
+
+The public repository omits WAV files. On Windows, run:
+
+```powershell
+python generate_samples.py
+```
+
+This generates example meeting and lecture audio using Windows text-to-speech, a long synthetic transcript, and a sample PDF under `samples/`. Generated WAVs stay local and are ignored by Git.
+
+## Offline checks
+
+Run from the project root with the virtual environment active:
 
 ```powershell
 python tests/test_unit_suite.py
@@ -118,59 +116,13 @@ python tests/test_quality.py
 node tests/test_quiz_frontend.cjs
 ```
 
-The regression suites replace AI calls with fixtures and use temporary databases. They cover detected-mode history, connection cleanup, storage failures, queue rejection, quiz schemas and API validation, answer locking, navigation, scoring, review, retry, and text rendering. The frontend test requires Node.js and uses a minimal DOM fixture; it does not replace a real browser accessibility or layout review.
+These checks use fixtures and local test data. They do not measure live Gemini accuracy, transcription speed, or production readiness.
 
-## 🧪 Running Tests & Sample Generation
+## Known limitations
 
-```powershell
-# 1. Generate the 3 evaluation samples in /samples
-python generate_samples.py
-
-# 2. Run unit tests
-python tests/test_unit_suite.py
-
-# 3. Run API and storage/exporter tests
-python tests/test_api.py
-python tests/test_storage_exporter.py
-```
-
----
-
-## ⚠️ Limitations & Guardrails
-- **Bounded, restart-aware processing**: Three background workers process at most ten admitted jobs (running plus waiting). A full queue returns HTTP 503 with retry guidance. Job state and source text are checkpointed in SQLite; queued jobs resume after restart, and jobs with a saved transcript resume summarization. An audio job interrupted before its transcript is checkpointed can resume only while its uploaded file is still present. If summarization is interrupted, the model request may need to run again. Whisper inference is serialized to protect the shared model.
-- **No Speaker Diarization**: Standard Whisper transcription does not label individual speaker voices (Speaker A vs. Speaker B) unless names are spoken in context.
-- **Local CPU transcription speed**: Processing time varies with hardware, model size, and recording length; no benchmark is claimed.
-- **Local application**: Authentication, multi-user ownership, persistent task recovery, and production hosting configuration are still needed before public deployment.
-- **Writing estimates**: AI/human percentages are model-generated style estimates, not validated authorship probabilities.
-
-
-## Reliability and evaluation
-
-All AI features share one request adapter with a 30-second per-request timeout, at most two attempts per model, and at most two distinct models. Authentication failures stop immediately. Configure optional fallbacks with `GEMINI_FALLBACK_MODELS` (comma-separated; only the first two total models are used). JSON repair may make one additional bounded generation sequence. Quota limits and actual provider response time still affect latency.
-
-Long summaries preserve input chunk order, merge repeated note headings and points, and keep otherwise identical tasks with different owners or deadlines. Open questions appear in both the meeting UI and exports. Document Q&A selects labelled passages by lexical relevance across the entire document; this is not an embedding retrieval system and may miss paraphrased concepts. Its prompt requests excerpt references and acknowledgement when the selected evidence is insufficient.
-
-Before claiming a high evaluation score, run a held-out set of real meetings, lectures, and documents and record:
-
-- Transcription word error rate against manually corrected transcripts.
-- Correctly extracted decisions, owners, deadlines, and unresolved questions against human labels.
-- Unsupported factual claims in summaries and answers.
-- End-to-end latency on stated hardware, separately for transcription and AI requests.
-- Successful export, history restore, and interrupted-service behavior.
-- A real browser review on desktop and mobile, including keyboard use.
-
-The current offline tests establish implementation behavior with fixtures. They do not establish live AI accuracy, production readiness, measured speed improvements, or an academic grade.
-
-
-## Workspace interface
-
-The app opens on Overview with quick access to recordings, documents, writing tools, and a searchable library. Library filters separate meeting sessions and class notes using the saved result mode.
-
-The document workspace keeps source controls alongside four output tabs: **Notes**, **Ask your source**, **Flashcards**, and **Practice quiz**. Flashcards reuse key terms and definitions already extracted into your notes; revealing and navigating them needs no additional AI request. Loading another document resets those cards. Arrow keys, Home, and End navigate the study tabs. The separate **Quiz practice** section supports topic or saved-note quizzes, optional 5/10/15 minute timers, progress by topic, and current/longest study streaks. Up to 30 attempts are stored in browser-local storage, including scores and missed questions for review. Generated question feedback includes explanations for incorrect options.
-
-Interaction references consulted for this iteration:
-- [Google's study tools overview](https://blog.google/innovation-and-ai/models-and-research/google-labs/notebooklm-student-features/): source-based study and practice tools.
-- [Otter conversation guide](https://help.otter.ai/hc/en-us/articles/5093228433687-Conversation-Page-Overview): separate summary/transcript access and visible next steps.
-- [Knowt](https://knowt.com/): turning uploaded material into notes and practice resources.
-
-These informed the workflow; the local app retains its own design and only exposes implemented capabilities. Browser visual QA has not been performed, as requested.
+- AI-generated notes, answers, and explanations can be incorrect; confirm important study material with the original source.
+- Whisper does not reliably identify individual speakers unless their names are present in the transcript.
+- Transcription speed depends on the computer, Whisper model, and recording length.
+- The quiz history and streak are local to the browser and device.
+- The sign-in UI is not connected to account authentication.
+- The Flask development server is for local use, not production hosting.
