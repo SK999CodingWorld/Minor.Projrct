@@ -173,6 +173,10 @@
                         <span>Quiz</span>
                     </button>
 
+                    <button onclick="switchView('insight')" id="nav-insight" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="m4 4 2 2m14-2-2 2"/></svg><span>Learning Lab</span>
+                    </button>
+
                     <div class="pt-3 pb-1 px-3">
                         <div class="nav-section-label">System</div>
                     </div>
@@ -715,6 +719,18 @@
                     </section>
                 </div>
 
+                <div id="view-insight" class="hidden space-y-6 max-w-6xl mx-auto">
+                    <header class="lab-hero"><div><p class="eyebrow">YOUR PERSONAL LEARNING STUDIO</p><h1>Learn what you <em>don’t know.</em></h1><p class="page-description">Five small tools turn your notes and practice into a clearer next step.</p></div><div class="lab-orbit" aria-hidden="true"><span>✳</span><i></i><b></b></div></header>
+                    <div class="lab-feature-grid">
+                        <article class="lab-feature lab-feature--radar"><div class="lab-feature-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><path d="M24 24 37 11M24 7v5M7 24h5M24 36v5"/><circle cx="34" cy="15" r="3"/></svg></div><p class="lab-feature-tag">01 / REPAIR</p><h2>Misconception Radar</h2><p>Find topics behind missed answers and launch a focused review.</p><div id="radar-content" class="lab-feature-result"></div><button class="lab-action" onclick="renderMisconceptionRadar()">Scan quiz history <span>↗</span></button></article>
+                        <article class="lab-feature lab-feature--teach"><div class="lab-feature-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 10h32v23H22l-9 7v-7H8z"/><path d="M16 19h16M16 25h11"/><path d="m31 5 2 4 4 2-4 2-2 4-2-4-4-2 4-2z"/></svg></div><p class="lab-feature-tag">02 / EXPLAIN</p><h2>Teach-back Coach</h2><p>Explain an idea in your own words, then reflect on what to check next.</p><textarea id="teachback-input" class="lab-textarea" rows="3" placeholder="Explain a concept from memory…"></textarea><div class="lab-feature-result" id="teachback-result" aria-live="polite">Try a 2–3 sentence explanation without looking at your notes.</div><button class="lab-action" onclick="reviewTeachback()">Review my explanation <span>↗</span></button></article>
+                        <article class="lab-feature lab-feature--confidence"><div class="lab-feature-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 38V10M8 38h33"/><path d="m13 31 8-9 6 4 11-15"/><circle cx="38" cy="11" r="3"/><path d="M14 15h9M14 20h5"/></svg></div><p class="lab-feature-tag">03 / CALIBRATE</p><h2>Confidence Check</h2><p>Record how sure you feel before checking an answer, and notice your patterns.</p><div class="confidence-demo"><span>How sure are you today?</span><div role="group" aria-label="Confidence level"><button onclick="setConfidence(1,this)">Guessing</button><button onclick="setConfidence(2,this)">Fairly sure</button><button onclick="setConfidence(3,this)">Certain</button></div><p id="confidence-result" aria-live="polite">Your confidence check-in stays on this device.</p></div></article>
+                        <article class="lab-feature lab-feature--sources"><div class="lab-feature-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M13 6h17l8 8v28H13z"/><path d="M30 6v9h8M19 23h13M19 29h13M19 35h8"/><path d="M8 12v30h26"/></svg></div><p class="lab-feature-tag">04 / TRACE</p><h2>Source Jumpback</h2><p>Keep generated study material tied to where the idea came from.</p><div class="source-jump-card"><span class="source-jump-mark">↗</span><div><strong>Evidence trail</strong><small>Browse saved sessions and reopen the source notes.</small></div></div><button class="lab-action" onclick="switchView('recent')">Browse saved sources <span>↗</span></button></article>
+                        <article class="lab-feature lab-feature--map"><div class="lab-feature-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 24 12 12M24 24l14-12M24 24 12 37m12-13 15 13"/><circle cx="24" cy="24" r="6"/><circle cx="10" cy="10" r="4"/><circle cx="39" cy="10" r="4"/><circle cx="10" cy="39" r="4"/><circle cx="39" cy="39" r="4"/></svg></div><p class="lab-feature-tag">05 / CONNECT</p><h2>Concept Connections</h2><p>See recurring quiz topics as a lightweight map of ideas worth connecting.</p><div id="concept-map" class="concept-map" aria-live="polite"></div><button class="lab-action" onclick="renderConceptMap()">Map my topics <span>↗</span></button></article>
+                    </div>
+                    <p class="lab-footnote">Your quiz history and reflections are stored locally in this browser. AI source analysis requires a configured backend.</p>
+                </div>
+
                 <div id="view-writing" class="hidden space-y-6 max-w-6xl mx-auto">
                     <!-- Brand Header -->
                     <div class="bg-surface rounded-card border border-line p-6 shadow-sm">
@@ -1138,7 +1154,7 @@ function switchView(viewName) {
             const menu = document.getElementById('mobile-menu');
             if (menu) menu.setAttribute('aria-expanded', 'false');
             if (showLibrary) setTimeout(() => document.getElementById('recent-work-tbody').scrollIntoView({behavior:'smooth', block:'center'}), 50);
-            const tabs = ['workspace', 'meetings', 'docs', 'writing', 'quiz'];
+            const tabs = ['workspace', 'meetings', 'docs', 'writing', 'quiz', 'insight'];
             tabs.forEach(t => {
                 const el = document.getElementById(`view-${t}`);
                 const nav = document.getElementById(`nav-${t}`);
@@ -2361,5 +2377,6 @@ function switchView(viewName) {
 </script>
     <script src="quiz.js" defer></script>
     <script src="workspace.js" defer></script>
+    <script src="learning-lab.js" defer></script>
 </body>
 </html>

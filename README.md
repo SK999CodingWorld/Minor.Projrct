@@ -23,6 +23,7 @@ The backend currently has no user authentication or multi-user ownership. Do not
 - **Documents:** Upload PDF or text material, create structured notes, and ask source-based questions.
 - **Study tools:** Generate flashcards from extracted key terms and definitions. Create quizzes from a topic, current document, or saved note; choose difficulty, question count, and an optional 5, 10, or 15 minute timer.
 - **Quiz review:** Answer one question at a time, see explanations for the correct and incorrect options, review missed questions, and retry. Quiz streaks and topic progress are stored in browser-local storage.
+- **Learning Lab:** A dedicated study studio adds Misconception Radar (missed quiz topics), Teach-back Coach (self-review prompts), Confidence Check (local confidence check-ins), Source Jumpback (return to source documents), and Concept Connections (a topic map from quiz history). Each tool has its own icon and responsive card. Radar and topic maps use saved quiz history; confidence check-ins stay in browser storage. AI evaluation and precise PDF page/timestamp citations require backend/source-location support and are not implied by the static preview.
 - **Writing Lab:** Rewrite, paraphrase, summarize, translate, and review text with the available AI writing tools.
 - **Library and exports:** Search and filter saved notes, reopen previous sessions, and export notes to Markdown or PDF.
 - **Local persistence:** Notes and job checkpoints are stored in SQLite at `backend/notes.db`.
