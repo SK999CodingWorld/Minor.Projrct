@@ -1921,3 +1921,15 @@ body {
   }
   .dropzone-desktop-hint { display: none }
 }
+
+/* Illustrated Learning Lab marks */
+.lab-feature-icon{position:relative;isolation:isolate;width:58px;height:58px;border-radius:18px;background:linear-gradient(145deg,#f5f0df,var(--feature-tint));box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 5px 12px rgba(28,64,43,.08)}
+.lab-feature-icon:after{content:"";position:absolute;z-index:-1;width:35px;height:35px;border-radius:50%;right:-6px;top:-6px;background:rgba(255,255,255,.43)}
+.lab-feature-icon svg{width:43px;height:43px;overflow:visible;stroke:#255b3e;stroke-width:1.6}
+.lab-feature--radar .logo-disc{fill:#275e43;stroke:#275e43}.lab-feature--radar .logo-orbit{fill:none;stroke:#c8d5b3;stroke-dasharray:2 2}.lab-feature--radar .logo-sweep{stroke:#c7df9f;stroke-width:2.3}.lab-feature--radar .logo-signal{fill:#dcaa54;stroke:#fff2c9;stroke-width:1.2}.lab-feature--radar .logo-signal-line{stroke:#fff9e8;stroke-width:1.4}
+.lab-feature--teach .logo-bubble{fill:#f2dfb7;stroke:#9a7138}.lab-feature--teach .logo-lines{stroke:#315d43;stroke-width:2}.lab-feature--teach .logo-spark{fill:#d6a64e;stroke:#fff2c9;stroke-width:1.1}.lab-feature--teach .logo-dot{fill:#4f8057;stroke:none}
+.lab-feature--confidence .logo-chart-bg{fill:#f8f3e7;stroke:#d6c9a9}.lab-feature--confidence .logo-axis{stroke:#8a9c7b;stroke-width:1.3}.lab-feature--confidence .logo-chart{fill:none;stroke:#28704b;stroke-width:2.7}.lab-feature--confidence .logo-star{fill:#d9a94e;stroke:#fff0c6}.lab-feature--confidence .logo-star-line{stroke:#fff8df;stroke-width:1.2}.lab-feature--confidence .logo-tick{stroke:#ca814b;stroke-width:2}
+.lab-feature--sources .logo-page-shadow{fill:#d4dfc5;stroke:#829676}.lab-feature--sources .logo-page{fill:#fffaf0;stroke:#315d43}.lab-feature--sources .logo-fold{fill:#eee4cf;stroke:#a79b7e}.lab-feature--sources .logo-lines{stroke:#899985;stroke-width:1.4}.lab-feature--sources .logo-jump{stroke:#c17a43;stroke-width:2}.lab-feature--sources .logo-anchor{fill:#c17a43;stroke:#fff4dc}
+.lab-feature--map .logo-branch{stroke:#6e8d70;stroke-width:1.7}.lab-feature--map .logo-center{fill:#285c41;stroke:#d2dfbd}.lab-feature--map .logo-book{fill:#f6efd9;stroke:#f6efd9;stroke-width:1}.lab-feature--map .logo-node{fill:#e7c77e;stroke:#fff6df;stroke-width:1.3}.lab-feature--map .logo-node-dot{stroke:#fff8e8;stroke-width:1.2}
+[data-theme="dark"] .lab-feature-icon{background:linear-gradient(145deg,#203329,#1b2b20);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 5px 12px rgba(0,0,0,.2)}
+[data-theme="dark"] .lab-feature-icon:after{background:rgba(255,255,255,.05)}
