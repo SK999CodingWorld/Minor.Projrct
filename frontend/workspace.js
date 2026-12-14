@@ -163,7 +163,7 @@ function renderBookmarksPanel() {
 async function persistBookmarks() {
     if (typeof currentNoteIds === 'undefined' || !currentNoteIds.meetings) return;
     try {
-        await fetch(`${API_URL}/history/${currentNoteIds.meetings}`, {
+        await apiFetch(`/history/${currentNoteIds.meetings}`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ result: { bookmarks: meetingBookmarks } })
@@ -460,7 +460,7 @@ function createComparePane() {
         compareBtn.disabled = true;
         compareBtn.textContent = 'Comparing…';
         try {
-            const res = await fetch(`${API_URL}/docs/compare`, {
+            const res = await apiFetch('/docs/compare', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ doc_a: a, doc_b: b })

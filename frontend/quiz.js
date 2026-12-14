@@ -163,7 +163,22 @@ function renderQuizHistory() {
 
 function loadSavedQuizNotes() {
     if (typeof fetch !== 'function' || typeof API_URL === 'undefined') return;
-    fetch(`${API_URL}/history`).then(async response => {
+    if (!API_URL) {
+        [
+            ['quiz-saved-note', 'Backend not configured'],
+            ['standalone-quiz-saved-note', 'Backend not configured'],
+        ].forEach(([id, label]) => {
+            const select = document.getElementById(id);
+            if (!select) return;
+            const option = document.createElement('option');
+            option.value = '';
+            option.textContent = label;
+            select.replaceChildren(option);
+            select.disabled = true;
+        });
+        return;
+    }
+    apiFetch('/history').then(async response => {
         if (!response.ok) return [];
         const notes = await response.json();
         return Array.isArray(notes) ? notes : [];
@@ -317,6 +332,10 @@ async function generateDocumentQuiz(session = 'study') {
     const button = document.getElementById(ids.button);
     const stage = document.getElementById(ids.stage);
     const selectedNoteId = document.getElementById(ids.savedNote)?.value || '';
+    if (!API_URL) {
+        status.textContent = 'This static site needs a configured Flask API endpoint to generate quizzes.';
+        return;
+    }
     if (!source && !topic && !selectedNoteId) {
         status.textContent = session === 'standalone'
             ? 'Enter a topic to create a quiz.'
@@ -332,7 +351,7 @@ async function generateDocumentQuiz(session = 'study') {
     try {
         let resolvedTopic = topic;
         if (selectedNoteId) {
-            const noteResponse = await fetch(`${API_URL}/history/${encodeURIComponent(selectedNoteId)}`);
+            const noteResponse = await apiFetch(`/history/${encodeURIComponent(selectedNoteId)}`);
             const note = await noteResponse.json();
             if (!noteResponse.ok) throw new Error(note.error || 'Could not load that saved note.');
             source = savedNoteQuizContext(note);
@@ -341,7 +360,7 @@ async function generateDocumentQuiz(session = 'study') {
         if (generation !== currentQuizGeneration(session)) return;
         if (!source && !resolvedTopic) throw new Error('Enter a topic or choose a saved note to create a quiz.');
         status.textContent = 'Creating your practice questions…';
-        const response = await fetch(`${API_URL}/docs/quiz`, {
+        const response = await apiFetch('/docs/quiz', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({

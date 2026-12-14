@@ -1,0 +1,54 @@
+name: Deploy frontend to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Set API endpoint for this deployment
+        env:
+          NOTES_AGENT_API_BASE_URL: ${{ vars.NOTES_AGENT_API_BASE_URL }}
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          api_base = os.environ.get("NOTES_AGENT_API_BASE_URL", "").strip().rstrip("/")
+          config = "window.NOTES_AGENT_API_BASE_URL = " + json.dumps(api_base) + ";\n"
+          Path("frontend/config.js").write_text(config, encoding="utf-8")
+          PY
+
+      - name: Upload static frontend
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: frontend
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

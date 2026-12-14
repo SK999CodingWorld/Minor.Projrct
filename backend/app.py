@@ -215,6 +215,11 @@ def serve_style():
     return send_file(ROOT_DIR / 'frontend' / 'style.css', mimetype='text/css')
 
 
+@app.route('/config.js')
+def serve_frontend_config():
+    return send_file(ROOT_DIR / 'frontend' / 'config.js', mimetype='text/javascript')
+
+
 @app.route('/assets/<path:asset_name>')
 def serve_frontend_asset(asset_name):
     return send_from_directory(ROOT_DIR / 'frontend' / 'assets', asset_name)

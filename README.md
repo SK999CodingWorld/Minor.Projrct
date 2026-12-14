@@ -5,6 +5,18 @@ An AI-assisted workspace for turning meetings, lectures, and documents into orga
 **Repository:** [SK999CodingWorld/Minor.Projrct](https://github.com/SK999CodingWorld/Minor.Projrct)  
 **Local address:** <http://127.0.0.1:5000>
 
+## GitHub Pages static deployment
+
+The repository includes `.github/workflows/pages.yml`. It publishes only the `frontend/` directory to GitHub Pages when frontend files are pushed to `main` (or when the workflow is started manually). The workflow writes the API endpoint into `frontend/config.js` at deploy time; no API URL is hard-coded into the published build.
+
+1. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
+2. To enable API features, host the Flask backend separately and add a repository Actions variable named `NOTES_AGENT_API_BASE_URL` with the backend origin, for example `https://api.example.com` (no `/api` suffix).
+3. Push a change under `frontend/` to `main`, or run **Deploy frontend to GitHub Pages** from the Actions tab.
+
+If `NOTES_AGENT_API_BASE_URL` is unset, Pages publishes a static UI preview and displays that the backend is not configured. Uploads, AI tools, saved server notes, and saved-note quizzes need the Flask API. GitHub Pages cannot run this Python backend.
+
+The backend currently has no user authentication or multi-user ownership. Do not connect a public Pages site to a publicly accessible backend until authentication, abuse protection, and production hosting configuration are in place. Keep `GEMINI_API_KEY` on the backend only; never place it in a Pages variable or frontend file.
+
 ## Features
 
 - **Meetings:** Upload audio or video, paste a transcript, or provide a supported YouTube source. Whisper transcribes uploaded media locally; Gemini structures the result into a summary, topic notes, decisions, and action items.
