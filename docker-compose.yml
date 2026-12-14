@@ -1,0 +1,11 @@
+services:
+  notes-agent:
+    build: .
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    volumes:
+      - ./backend/notes.db:/app/backend/notes.db
+      - ./backend/logs:/app/backend/logs
+    restart: unless-stopped

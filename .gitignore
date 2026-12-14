@@ -1,0 +1,33 @@
+# Virtual Environment
+venv/
+.venv/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Runtime & Local Storage
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/notes.db
+backend/notes.db-journal
+backend/notes.db-wal
+backend/notes.db-shm
+
+# OS Files
+.DS_Store
+Thumbs.db
+
+# Local server logs
+backend/server.*.log
+backend/logs/
+
+# Generated speech samples are reproducible with generate_samples.py
+samples/*.wav

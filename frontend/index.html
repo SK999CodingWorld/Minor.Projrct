@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>Notes Agent — A little more clarity</title>
+    
+    <!-- Google Fonts: DM Sans, Newsreader, DM Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=DM+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN for utility layout with custom color extensions -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        canvas: 'var(--canvas)',
+                        surface: {
+                            DEFAULT: 'var(--surface)',
+                            muted: 'var(--surface-muted)',
+                            elevated: 'var(--surface-elevated)'
+                        },
+                        ink: {
+                            DEFAULT: 'var(--ink)',
+                            muted: 'var(--ink-muted)',
+                            faint: 'var(--ink-faint)'
+                        },
+                        line: {
+                            DEFAULT: 'var(--border)',
+                            subtle: 'var(--border-subtle)'
+                        },
+                        accent: {
+                            DEFAULT: 'var(--accent)',
+                            hover: 'var(--accent-hover)',
+                            tint: 'var(--accent-tint)',
+                            strong: 'var(--accent-tint-strong)'
+                        }
+                    },
+                    borderRadius: {
+                        'tight': '8px',
+                        'card': '14px'
+                    }
+                }
+            }
+        };
+        (function () {
+            try {
+                const savedTheme = localStorage.getItem('notes-agent-theme') || 'light';
+                document.documentElement.dataset.theme = savedTheme;
+            } catch (e) {}
+        })();
+    </script>
+    
+    <!-- Link to external style.css and inline animations -->
+    <link rel="stylesheet" href="/style.css">
+
+</head>
+<body class="overflow-hidden h-screen">
+    <a href="#workspace-main" class="skip-link">Skip to content</a>
+
+
+    <!-- Top Reading Progress Indicator -->
+    <div class="landing-scroll-progress">
+        <div id="landing-scroll-progress-bar"></div>
+    </div>
+
+    <!-- ============================================================== -->
+    <!-- LOCAL SIGN-IN SCREEN                                           -->
+    <!-- ============================================================== -->
+    <main id="view-login" class="login-screen" aria-labelledby="login-title">
+        <section class="login-story">
+            <a class="login-wordmark" href="#" onclick="openLandingPage();return false" aria-label="Notes Agent home"><span class="login-brand-glyph">n.</span><span>Notes Agent</span></a>
+            <div class="login-story-copy">
+                <p class="login-kicker">YOUR KNOWLEDGE WORKSPACE</p>
+                <h1>Keep the ideas<br><em>that move you forward.</em></h1>
+                <p>Turn meetings, lectures, and documents into useful notes and focused practice.</p>
+            </div>
+            <img class="login-illustration" src="/assets/overview-audio-notes.png" alt="An audio waveform becoming organized notes">
+            <div class="login-story-footer"><span>Capture</span><i></i><span>Understand</span><i></i><span>Recall</span></div>
+        </section>
+        <section class="login-side">
+            <div class="login-card">
+                <div class="login-card-heading">
+                    <p class="eyebrow">WELCOME BACK</p>
+                    <h2 id="login-title">Sign in to Notes Agent</h2>
+                    <p>Pick up where your learning left off.</p>
+                </div>
+                <form id="login-form" class="login-form" onsubmit="handleLoginSubmit(event)">
+                    <label for="login-email">Email address</label>
+                    <input id="login-email" type="email" name="email" autocomplete="username" placeholder="you@example.com" required>
+                    <div class="login-password-label"><label for="login-password">Password</label><button type="button" class="login-forgot" onclick="showLoginNotice('Password recovery is not configured in this local build.')">Forgot password?</button></div>
+                    <div class="login-password-field"><input id="login-password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" id="login-password-toggle" aria-label="Show password" aria-pressed="false" onclick="toggleLoginPassword()">Show</button></div>
+                    <button class="login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
+                    <p id="login-status" class="login-status" role="status" aria-live="polite"></p>
+                </form>
+                <div class="login-divider"><span>OR</span></div>
+                <button class="login-preview" type="button" onclick="enterWorkspace()">Open local workspace</button>
+                <p class="login-preview-note">Local preview mode. Account sign-in is not connected yet.</p>
+                <p class="login-privacy"><span aria-hidden="true">▣</span> Your notes are stored on this device.</p>
+            </div>
+            <footer class="login-footer"><span>Notes Agent</span><button type="button" onclick="openLandingPage()">About this workspace</button></footer>
+        </section>
+    </main>
+
+    <!-- ============================================================== -->
+    <!-- GIGACHAD AI ANIMATED LANDING PAGE (Pure Clean Light Mode)      -->
+    <!-- ============================================================== -->
+    <div id="view-landing" class="hidden">
+        <nav class="intro-nav"><a class="wordmark" href="#" onclick="enterWorkspace();return false"><span class="brand-glyph">n.</span> Notes Agent</a><button class="quiet-button" onclick="enterWorkspace()">Open workspace</button></nav>
+        <main class="intro-layout">
+            <section class="intro-copy"><p class="eyebrow">LESS REWINDING. MORE UNDERSTANDING.</p><h1>A little more<br><em>clarity.</em></h1><p class="intro-description">The useful parts of your meetings, lectures, and documents. Collected, connected, and ready for what comes next.</p><button class="primary-button" onclick="enterWorkspace()">Make room for good ideas</button><p class="intro-footnote">Recordings. Reading. Revision. One workspace.</p></section>
+            <section class="example-sheet" aria-label="Illustrative meeting notes"><div class="sheet-meta"><span>MEETING NOTES / EXAMPLE</span><span>01</span></div><h2>From the conversation<br>to the next step.</h2><p class="sheet-summary">A place for the decisions you made,<br>and the details you don’t want to lose.</p><div class="sheet-divider"></div><p class="eyebrow">THE TAKEAWAYS</p><div class="sheet-item"><span class="sheet-number">01</span><div><strong>The decision</strong><p>What was agreed, in plain language.</p></div></div><div class="sheet-item"><span class="sheet-number">02</span><div><strong>The next step</strong><p>A task, an owner, and a deadline.</p></div></div><div class="sheet-item"><span class="sheet-number">03</span><div><strong>The open question</strong><p>What still needs another conversation.</p></div></div><div class="sheet-footer">A conversation, made useful.</div></section>
+        </main>
+        <footer class="intro-footer"><span>Notes Agent / Your knowledge workspace</span><span>Audio transcribed locally. AI features powered by Gemini.</span></footer>
+    </div>
+
+<div id="app-container" class="h-screen w-full flex overflow-hidden hidden">
+        
+        <!-- ==================== SIDEBAR ==================== -->
+        <aside class="w-60 bg-surface border-r border-line flex flex-col justify-between shrink-0 select-none transition-colors">
+            <div>
+                <!-- Brand Logo (Click to return to About Notes Agent) -->
+                <div class="px-5 py-4 flex items-center justify-between border-b border-line">
+                    <button onclick="openLandingPage()" class="flex items-center gap-2.5 text-left group">
+                        <div class="w-7 h-7 rounded-tight bg-canvas border border-line flex items-center justify-center text-accent shadow-sm" style="background:var(--accent)!important;border:none!important;">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h1 class="text-xs font-bold text-ink tracking-tight font-sans">Notes Agent</h1>
+                            <div class="text-[10px] text-ink-faint font-mono">Workspace</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Navigation Links -->
+                <nav class="p-2.5 space-y-1">
+                    <button onclick="switchView('workspace')" id="nav-workspace" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium tab-active transition text-left">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                        <span>Home</span>
+                    </button>
+                    
+                    <!-- Separate Meeting & Video tab -->
+                    <button onclick="switchView('meetings')" id="nav-meetings" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>
+                        <span>Meetings</span>
+                    </button>
+
+                    <!-- Separate PDF & Docs tab -->
+                    <button onclick="switchView('docs')" id="nav-docs" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>Documents</span>
+                    </button>
+
+                    <!-- Writing Lab tab -->
+                    <button onclick="switchView('writing')" id="nav-writing" class="w-full flex items-center justify-between px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                        <div class="flex items-center gap-2.5">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                            <span>Writing Lab</span>
+                        </div>
+                        <span class="text-[9px] font-mono text-ink-faint">AI</span>
+                    </button>
+
+                    <button onclick="switchView('quiz')" id="nav-quiz" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12"/><path d="m3 5 1 1 2-2M3 12l1 1 2-2M3 19l1 1 2-2"/></svg>
+                        <span>Quiz</span>
+                    </button>
+
+                    <div class="pt-3 pb-1 px-3">
+                        <div class="nav-section-label">System</div>
+                    </div>
+
+                    <button onclick="openLandingPage()" class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-tight text-xs text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                        <span>About Notes Agent</span>
+                    </button>
+                    <button onclick="switchView('recent')" id="nav-recent" class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-tight text-xs text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Library</span>
+                    </button>
+                    <button onclick="openSettingsModal()" class="w-full flex items-center gap-2.5 px-3 py-1.5 rounded-tight text-xs text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                        <span>Settings</span>
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Sidebar Bottom Info & Theme / Shortcuts Controls -->
+            <div class="p-3 space-y-2.5 border-t border-line font-mono text-[11px]">
+                <div class="flex items-center justify-between gap-2">
+                    <button type="button" id="theme-toggle-btn" onclick="toggleTheme()" class="flex-1 flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-tight bg-canvas border border-line text-xs font-medium hover:opacity-90 transition" aria-label="Toggle dark mode">
+                        <span id="theme-toggle-icon" aria-hidden="true">☾</span>
+                        <span id="theme-toggle-label">Dark mode</span>
+                    </button>
+                    <button type="button" onclick="openShortcutsModal()" class="px-2.5 py-2 rounded-tight bg-canvas border border-line text-xs font-medium hover:opacity-90 transition" title="Keyboard shortcuts (Ctrl+?)" aria-label="Keyboard shortcuts">?</button>
+                </div>
+                <div class="flex items-center justify-between text-ink-muted px-1">
+                    <span class="flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                        Your library
+                    </span>
+                    <span class="text-ink-faint">On device</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== MAIN COLUMN ==================== -->
+        <div class="flex-1 flex flex-col overflow-hidden bg-canvas">
+            
+            <!-- TOP NAVBAR -->
+            <header class="workspace-topbar h-14 bg-surface border-b border-line px-6 flex items-center justify-between shrink-0 transition-colors">
+                <button class="mobile-menu quiet-button" onclick="toggleNavigation()" aria-label="Toggle navigation" aria-expanded="false" id="mobile-menu">Menu</button>
+                <div class="relative w-72 sm:w-80">
+                    <span class="absolute left-3 top-2.5 text-ink-faint">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </span>
+                    <input id="library-search" aria-label="Search saved sessions" oninput="debouncedFilterNotes(this.value)" type="search" placeholder="Search your library…" class="w-full pl-8 pr-3 py-1.5 bg-canvas border border-line rounded-tight text-xs text-ink placeholder:text-ink-faint focus:outline-none focus:border-accent transition font-mono">
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <!-- Dynamic Backend Status -->
+                    <span id="backend-status-pill" role="status" class="px-2.5 py-0.5 bg-canvas border border-line rounded-full text-[11px] font-mono text-ink-muted flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Connecting
+                    </span>
+
+                </div>
+            </header>
+
+            <!-- SCROLLABLE TAB CONTENT -->
+            <main id="workspace-main" class="flex-1 overflow-y-auto p-6 sm:p-8" tabindex="-1">
+
+                <!-- ============================================================== -->
+                <!-- 1. WORKSPACE HUB VIEW                                          -->
+                <!-- ============================================================== -->
+                <div id="view-workspace" class="space-y-6 max-w-6xl mx-auto">
+                    <div class="workspace-heading dashboard-hero"><div><p class="eyebrow">YOUR NEXT STEP</p><h1>Make room for<br><em>clear thinking.</em></h1><p class="page-description">Turn a conversation or document into something you can use.</p></div><figure class="workspace-art workspace-art--overview"><img src="/assets/overview-audio-notes.png" alt="An audio waveform becoming organized notes"></figure><div class="edition-mark"><span>NOTES AGENT</span><span>Capture. Understand. Recall.</span></div></div>
+                    <div class="workbench">
+                        <section class="start-panel"><div class="section-heading"><h2>Quick Actions</h2><span>Pick up where you left off</span></div>
+                            <button class="task-row" onclick="switchView('meetings')"><span class="task-icon" aria-hidden="true">◉</span><span class="task-copy"><strong>Record a meeting</strong><span>Upload audio, video, or a transcript</span></span><span class="task-shortcut">MEETINGS</span></button>
+                            <button class="task-row" onclick="switchView('docs')"><span class="task-icon paper-icon" aria-hidden="true">▤</span><span class="task-copy"><strong>Upload a document</strong><span>Make notes and ask questions</span></span><span class="task-shortcut">DOCUMENTS</span></button>
+                            <button class="task-row" onclick="switchView('writing')"><span class="task-icon pen-icon" aria-hidden="true">/</span><span class="task-copy"><strong>Refine a draft</strong><span>Rewrite, translate, or improve your text</span></span><span class="task-shortcut">WRITING</span></button>
+                            <button class="task-row" onclick="switchView('quiz');document.getElementById('standalone-quiz-topic').focus()"><span class="task-icon paper-icon" aria-hidden="true">?</span><span class="task-copy"><strong>Start a quiz</strong><span>Practice a topic or saved note</span></span><span class="task-shortcut">QUIZ</span></button>
+                        </section>
+                        <aside class="desk-note"><span class="note-pin" aria-hidden="true"></span><p class="eyebrow">A SMALL REMINDER</p><h2>You do the thinking.<br>We’ll keep the notes.</h2><div class="note-rule"></div><p>Turn the important parts into clear summaries, next steps, and questions worth asking.</p><button class="text-button" onclick="switchView('docs');openStudyTab('quiz');document.getElementById('quiz-topic').focus()">Try a practice quiz</button><span class="desk-note-foot">LESS TO HOLD IN YOUR HEAD.</span></aside>
+                    </div>
+                    <!-- Recent Work Table -->
+                    <div class="library-label"><h2>Recent Notes</h2><span>Good ideas, kept close.</span></div>
+                    <div class="library-controls" role="group" aria-label="Filter saved sessions"><div><button class="library-filter is-active" aria-pressed="true" onclick="setLibraryFilter('all',this)">All sessions</button><button class="library-filter" aria-pressed="false" onclick="setLibraryFilter('meeting',this)">Meetings</button><button class="library-filter" aria-pressed="false" onclick="setLibraryFilter('class',this)">Study notes</button></div><span id="library-count">Your saved work</span></div>
+                    <div id="library-tag-bar" class="tag-filter-bar hidden" aria-label="Filter by tag"></div>
+                    <div class="bg-surface p-5 rounded-card border border-line space-y-3 shadow-sm">
+                        <div class="flex items-center justify-between pb-2 border-b border-line">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-semibold text-ink">Saved sessions</span>
+                            </div>
+                            <span class="text-[11px] font-mono text-ink-faint">Saved on this device</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs text-ink-muted">
+                                <thead class="text-[10px] uppercase font-mono tracking-wider text-ink-faint border-b border-line">
+                                    <tr>
+                                        <th class="py-2.5 px-3 font-medium">Session</th>
+                                        <th class="py-2.5 px-3 font-medium">Type</th>
+                                        <th class="py-2.5 px-3 font-medium">Date</th>
+                                        <th class="py-2.5 px-3 font-medium">Status</th>
+                                        <th class="py-2.5 px-3 font-medium text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-work-tbody" class="divide-y divide-line">
+                                    <tr><td colspan="5"><div class="skeleton-line w-3/4 mb-2"></div><div class="skeleton-line w-1/2"></div></td></tr>
+                                    <tr><td colspan="5"><div class="skeleton-line w-2/3 mb-2"></div><div class="skeleton-line w-1/3"></div></td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================== -->
+                <!-- 2. SEPARATE MEETINGS & VIDEO VIEW                             -->
+                <!-- ============================================================== -->
+                <div id="view-meetings" class="hidden space-y-6 max-w-6xl mx-auto">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="text-[11px] font-mono text-accent uppercase tracking-wider mb-1">RECORDINGS & CONVERSATIONS</div>
+                            <h2 class="text-2xl font-display font-bold text-ink">Every conversation, a clear next step.</h2>
+                            <p class="text-xs text-ink-muted mt-0.5">Upload a recording or paste a transcript. Keep the decisions, actions, and context.</p>
+                        </div>
+                        <figure class="page-art page-art--meeting"><img src="/assets/meeting-transcription.png" alt="A recording transformed into a transcript"></figure>
+                        <span class="text-[11px] font-mono bg-surface border border-line text-ink-muted px-2.5 py-1 rounded-tight">
+                            MP3, WAV, M4A, MP4
+                        </span>
+                    </div>
+
+                    <!-- Meeting Upload Card with Interactive Canvas Soundwave & Blur Laser Scanner -->
+                    <div id="meeting-card-container" class="bg-surface p-6 rounded-card border border-line space-y-5 shadow-sm relative overflow-hidden transition-all">
+                        
+                        <!-- Dropzone with Canvas Soundwave Physics -->
+                        <div id="meeting-dropzone" class="relative border border-dashed border-line rounded-card p-8 text-center bg-canvas hover:bg-surface-muted transition cursor-pointer overflow-hidden">
+                            <canvas id="meeting-canvas" class="absolute inset-0 pointer-events-none w-full h-full opacity-60"></canvas>
+                            <input type="file" id="meeting-file" class="hidden" accept=".mp3,.wav,.m4a,.mp4">
+                            
+                            <div class="relative z-10">
+                                <div class="w-10 h-10 mx-auto mb-2 rounded-tight bg-surface border border-line text-accent flex items-center justify-center shadow-sm">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+                                </div>
+                                <h4 class="text-xs font-semibold text-ink mb-0.5">Upload Audio Recording or Lecture Media</h4>
+                                <p class="text-[11px] text-ink-faint mb-3 font-mono"><span class="dropzone-desktop-hint">Drop a recording here, or choose a file. </span>Up to 50 MB.</p>
+                                
+                                <div class="flex items-center justify-center gap-2">
+                                    <label for="meeting-file" class="cursor-pointer bg-ink hover:bg-black text-canvas border border-line px-4 py-1.5 rounded-tight text-xs font-medium transition shadow-sm">
+                                        Select Audio File
+                                    </label>
+                                    <button type="button" onclick="loadSampleMeetingAudio()" class="bg-surface hover:bg-surface-muted text-ink border border-line px-3 py-1.5 rounded-tight text-xs font-medium transition font-mono shadow-sm">
+                                        Load Sample Meeting
+                                    </button>
+                                </div>
+                                <div id="meeting-drop-preview" class="drop-preview-badge hidden"></div>
+                                <div id="meeting-file-name" class="hidden mt-3 text-xs font-mono text-accent bg-accent-tint py-1 px-2.5 rounded-tight inline-block"></div>
+                            </div>
+                        </div>
+
+                        <!-- Or Paste Meeting Link / YouTube / Transcript -->
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between">
+                                <label class="text-xs font-medium text-ink">Or paste YouTube link or raw transcript:</label>
+                                <button type="button" onclick="loadSampleYouTube()" class="text-[11px] font-mono text-accent hover:underline flex items-center gap-1">
+                                    Load Sample YouTube
+                                </button>
+                            </div>
+                            <textarea id="meeting-text-input" rows="3" placeholder="Paste a YouTube link (e.g. https://www.youtube.com/watch?v=...) or transcript text here..." class="w-full p-3 text-xs bg-canvas border border-line rounded-tight focus:outline-none focus:border-accent text-ink placeholder:text-ink-faint font-mono"></textarea>
+                        </div>
+
+                        <!-- Language & Meeting Template Options -->
+                        <div class="flex flex-wrap items-center gap-4 pt-1">
+                            <div class="flex items-center gap-2">
+                                <label for="meeting-language" class="text-xs font-medium text-ink-muted">Language:</label>
+                                <select id="meeting-language" class="text-xs bg-canvas border border-line rounded-tight px-2.5 py-1.5 text-ink">
+                                    <option value="auto" selected>Auto-detect</option>
+                                    <option value="en">English</option>
+                                    <option value="hi">Hindi</option>
+                                    <option value="es">Spanish</option>
+                                    <option value="fr">French</option>
+                                    <option value="de">German</option>
+                                    <option value="ja">Japanese</option>
+                                    <option value="zh">Chinese</option>
+                                </select>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label for="meeting-template" class="text-xs font-medium text-ink-muted">Template:</label>
+                                <select id="meeting-template" class="text-xs bg-canvas border border-line rounded-tight px-2.5 py-1.5 text-ink">
+                                    <option value="standard" selected>Standard</option>
+                                    <option value="standup">Daily Standup</option>
+                                    <option value="design_review">Design Review</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Submit Button & Live Progress with Laser Telemetry -->
+                        <div class="flex items-center justify-between gap-3 flex-wrap pt-1">
+                            <div id="meeting-status-display" class="hidden text-xs font-mono text-accent flex items-center gap-2" role="status" aria-live="polite">
+                                <span class="w-2 h-2 rounded-full bg-accent animate-ping"></span>
+                                <span id="meeting-status-text">Preparing recording…</span>
+                                <span id="meeting-eta" class="text-ink-faint"></span>
+                            </div>
+                            <button id="meeting-analyze-btn" onclick="analyzeMeetingContent()" class="ml-auto bg-accent hover:bg-accent-hover text-white px-5 py-2 rounded-tight text-xs font-medium transition flex items-center gap-2 shadow-sm">
+                                <span>Create meeting notes</span>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+
+                        <div id="transcription-progress" class="transcription-progress" hidden>
+                            <ol aria-label="Recording processing stages">
+                                <li data-transcription-stage="queued">Prepare source</li>
+                                <li data-transcription-stage="transcribing">Transcribe recording</li>
+                                <li data-transcription-stage="summarizing">Create meeting notes</li>
+                            </ol>
+                            <div class="transcription-progress-bar" aria-hidden="true"></div>
+                        </div>
+
+                        <!-- Meeting Results Area -->
+                        <div id="meeting-results" class="hidden pt-6 border-t border-line space-y-6">
+                            
+                            <!-- Transformation Diff Summary Ribbon -->
+                            <div class="p-4 rounded-xl bg-gradient-to-r from-emerald-50 via-teal-50 to-indigo-50 border border-emerald-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                                <div class="flex items-center gap-3">
+                                    <span class="flex h-3 w-3 relative">
+                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                                    </span>
+                                    <div>
+                                        <div class="text-xs font-bold text-slate-800 flex items-center gap-2">
+                                            <svg class="w-3.5 h-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                                            <span>Summarization Complete</span>
+                                            <span id="m-diff-compression" class="text-[10px] font-mono text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300 font-bold"></span>
+                                        </div>
+                                        <div class="text-[11px] text-slate-500 mt-0.5">Summary, decisions, and next steps</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-4 text-xs font-mono text-slate-600">
+                                    <div class="flex items-center gap-1.5"><span class="text-slate-400">Raw Input:</span> <span class="font-bold text-slate-800" id="m-diff-raw-words">-- words</span></div>
+                                    <div class="text-slate-300">→</div>
+                                    <div class="flex items-center gap-1.5"><span class="text-emerald-600 font-semibold">Condensed:</span> <span class="font-bold text-emerald-700" id="m-diff-condensed-words">-- words</span></div>
+                                    <div class="flex items-center gap-1.5"><span class="text-indigo-600 font-semibold">Deliverables:</span> <span class="font-bold text-indigo-700" id="m-diff-actions-count">-- tasks</span></div>
+                                </div>
+                            </div>
+
+                            <!-- Header & Export Buttons -->
+                            <div class="flex flex-wrap items-start justify-between gap-3 pb-2 border-b border-line">
+                                <div>
+                                    <span class="px-2.5 py-0.5 rounded-tight text-[10px] font-mono font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                        SYNTHESIZED EXECUTIVE MINUTES
+                                    </span>
+                                    <h2 id="m-res-title" class="text-xl font-bold text-slate-900 mt-1.5 tracking-tight"></h2>
+                                    <div id="meeting-tags-row" class="flex flex-wrap items-center gap-1.5 mt-2">
+                                        <span id="meeting-tags-list" class="flex flex-wrap gap-1.5"></span>
+                                        <input id="meeting-tag-input" type="text" maxlength="24" placeholder="+ Add tag (Enter)" onkeydown="if(event.key==='Enter'){event.preventDefault();addTagToCurrentNote();}" class="px-2 py-0.5 text-xs bg-canvas border border-line rounded-full w-32" aria-label="Add session tag">
+                                    </div>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 font-mono text-xs">
+                                    <button type="button" id="m-edit-toggle-btn" onclick="toggleMeetingEdit()" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-lg transition shadow-sm font-semibold">
+                                        Edit Notes
+                                    </button>
+                                    <button type="button" onclick="copyMeetingAsMarkdown(this)" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-lg transition shadow-sm font-semibold">
+                                        Copy MD
+                                    </button>
+                                    <button onclick="downloadCurrentNote('pdf')" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-lg transition shadow-sm font-semibold flex items-center gap-1.5">
+                                        <span>PDF</span>
+                                    </button>
+                                    <button onclick="downloadCurrentNote('md')" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-lg transition shadow-sm font-semibold flex items-center gap-1.5">
+                                        <span>Markdown</span>
+                                    </button>
+                                    <button onclick="downloadMeetingTxt()" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 rounded-lg transition shadow-sm font-semibold flex items-center gap-1.5">
+                                        <span>TXT</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Diff View Mode Tabs -->
+                            <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
+                                <button id="m-tab-btn-exec" onclick="switchMeetingResultTab('exec')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                    📋 Executive Briefing
+                                </button>
+                                <button id="m-tab-btn-diff" onclick="switchMeetingResultTab('diff')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                                    🔍 Side-by-Side Diff (Raw vs Notes)
+                                </button>
+                                <button id="m-tab-btn-raw" onclick="switchMeetingResultTab('raw')" class="px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900 hover:bg-slate-100">
+                                    📜 Full Raw Transcript
+                                </button>
+                            </div>
+
+                            <!-- TAB 1: Executive Briefing -->
+                            <div id="m-tab-pane-exec" class="space-y-5">
+                                <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                                    <div class="flex items-center justify-between mb-1.5">
+                                        <h4 class="text-[11px] font-mono uppercase tracking-wider text-emerald-600 font-bold flex items-center gap-1.5">
+                                            <span>Executive Summary</span>
+                                        </h4>
+                                        <button type="button" class="copy-mini-btn" onclick="copyMeetingSection('summary', this)">Copy</button>
+                                    </div>
+                                    <p id="m-res-summary" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+                                    <section id="meeting-key-points" class="meeting-key-points" hidden aria-labelledby="meeting-key-points-heading">
+                                        <h4 id="meeting-key-points-heading">Key points</h4>
+                                        <ol id="meeting-key-points-list"></ol>
+                                    </section>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                                        <div class="flex items-center justify-between mb-3">
+                                            <h4 class="text-xs font-bold text-slate-900">Key Decisions Made</h4>
+                                            <button type="button" class="copy-mini-btn" onclick="copyMeetingSection('decisions', this)">Copy</button>
+                                        </div>
+                                        <ul id="m-res-decisions" class="space-y-2 text-xs text-slate-600 list-disc pl-4"></ul>
+                                    </div>
+                                    <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                                        <div class="flex items-center justify-between mb-3">
+                                            <h4 class="text-xs font-bold text-slate-900">Action Items &amp; Deliverables</h4>
+                                            <button type="button" class="copy-mini-btn" onclick="copyMeetingSection('actions', this)">Copy</button>
+                                        </div>
+                                        <div id="m-res-actions" class="space-y-2 text-xs"></div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+                                    <h4 class="text-[11px] font-mono uppercase tracking-wider text-slate-500 font-bold mb-3">Topic-by-Topic Breakdown</h4>
+                                    <div id="m-res-notes" class="space-y-3"></div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 2: Side-by-Side Diff (Raw Input vs AI Synthesis) -->
+                            <div id="m-tab-pane-diff" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+                                <!-- Left Column: Raw Input -->
+                                <div class="p-4 bg-slate-50 border border-slate-200 rounded-xl flex flex-col h-[500px]">
+                                    <div class="flex items-center justify-between pb-3 border-b border-slate-200 mb-3">
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold diff-tag-before uppercase">RAW INPUT / TRANSCRIPT</span>
+                                            <span class="text-xs text-slate-500 font-mono" id="m-diff-raw-length"></span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1 overflow-y-auto text-xs font-mono text-slate-600 bg-white p-3.5 rounded-lg border border-slate-200 leading-relaxed whitespace-pre-wrap select-text" id="m-diff-raw-text"></div>
+                                </div>
+
+                                <!-- Right Column: Synthesized Intelligence -->
+                                <div class="p-4 bg-emerald-50/40 border border-emerald-200 rounded-xl flex flex-col h-[500px]">
+                                    <div class="flex items-center justify-between pb-3 border-b border-emerald-200 mb-3">
+                                        <div class="flex items-center gap-2">
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold diff-tag-after uppercase">CONDENSED AI MINUTES</span>
+                                            <span class="text-xs text-emerald-700 font-mono" id="m-diff-condensed-length"></span>
+                                        </div>
+                                    </div>
+                                    <div class="flex-1 overflow-y-auto text-xs text-slate-800 bg-white p-3.5 rounded-lg border border-emerald-200 leading-relaxed space-y-3 select-text" id="m-diff-summary-text"></div>
+                                </div>
+                            </div>
+
+                            <!-- TAB 3: Full Raw Transcript -->
+                            <div id="m-tab-pane-raw" class="hidden bg-white border border-slate-200 rounded-xl p-5 shadow-sm space-y-3">
+                                <div class="flex items-center justify-between pb-2 border-b border-slate-200">
+                                    <span class="text-xs font-bold text-slate-800">Verbatim Transcribed Speech</span>
+                                    <button onclick="copyMeetingRawTranscript()" class="text-xs font-mono px-3 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+                                        Copy Transcript
+                                    </button>
+                                </div>
+                                <div id="m-full-raw-transcript" class="text-xs font-mono text-slate-700 whitespace-pre-wrap max-h-96 overflow-y-auto bg-slate-50 p-4 rounded-lg border border-slate-200 leading-relaxed"></div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ============================================================== -->
+                <!-- 3. SEPARATE PDF & DOCS VIEW                                    -->
+                <!-- ============================================================== -->
+                <div id="view-docs" class="hidden space-y-6 max-w-6xl mx-auto">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <div class="text-[11px] font-mono text-accent uppercase tracking-wider mb-1">Document Analysis</div>
+                            <h2 class="text-2xl font-display font-bold text-ink">From source to understanding.</h2>
+                            <p class="text-xs text-ink-muted mt-0.5">Your document, notes, questions, and revision tools in one place.</p>
+                        </div>
+                        <figure class="page-art page-art--docs"><img src="/assets/document-search.png" alt="A highlighted page under a magnifying glass"></figure>
+                        <span class="text-[11px] font-mono bg-surface border border-line text-ink-muted px-2.5 py-1 rounded-tight">
+                            PDF, TXT
+                        </span>
+                    </div>
+
+                    <!-- Document Upload & Q&A Card with Laser Blur Scanner -->
+                    <div id="doc-card-container" class="bg-surface p-6 rounded-card border border-line space-y-5 shadow-sm relative overflow-hidden transition-all">
+                        
+                        <!-- PDF Dropzone -->
+                        <div id="doc-dropzone" class="border border-dashed border-line rounded-card p-8 text-center bg-canvas hover:bg-surface-muted transition cursor-pointer">
+                            <input type="file" id="doc-file" class="hidden" accept=".pdf,.txt">
+                            <div class="w-10 h-10 mx-auto mb-2 rounded-tight bg-surface border border-line text-accent flex items-center justify-center shadow-sm">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+                            </div>
+                            <h4 class="text-xs font-semibold text-ink mb-0.5">Upload PDF or Text Document</h4>
+                            <p class="text-[11px] text-ink-faint mb-3 font-mono">PDF or TXT · Up to 50 MB</p>
+                            
+                            <div class="flex items-center justify-center gap-2">
+                                <label for="doc-file" class="cursor-pointer bg-ink hover:bg-black text-canvas border border-line px-4 py-1.5 rounded-tight text-xs font-medium transition shadow-sm">
+                                    Choose PDF / File
+                                </label>
+                                <button type="button" onclick="loadSampleDocText()" class="bg-surface hover:bg-surface-muted text-ink border border-line px-3 py-1.5 rounded-tight text-xs font-medium transition font-mono shadow-sm">
+                                    Load Sample Lecture Doc
+                                </button>
+                            </div>
+                                <div id="doc-drop-preview" class="drop-preview-badge hidden"></div>
+                                <div id="doc-file-name" class="hidden mt-3 text-xs font-mono text-accent bg-accent-tint py-1 px-2.5 rounded-tight inline-block"></div>
+                        </div>
+
+                        <!-- Or Paste Document Text -->
+                        <div class="space-y-1.5">
+                            <label class="text-xs font-medium text-ink">Or paste lecture notes or study text:</label>
+                            <textarea id="doc-text-input" rows="3" placeholder="Paste study notes or article text here..." class="w-full p-3 text-xs bg-canvas border border-line rounded-tight focus:outline-none focus:border-accent text-ink placeholder:text-ink-faint font-mono"></textarea>
+                        </div>
+
+                        <!-- Submit Button & Live Progress -->
+                        <div class="flex items-center justify-between gap-3 flex-wrap pt-1">
+                            <div id="doc-status-display" class="hidden text-xs font-mono text-accent flex items-center gap-2" role="status" aria-live="polite">
+                                <span class="w-2 h-2 rounded-full bg-accent animate-ping"></span>
+                                <span id="doc-status-text">Reading your document…</span>
+                                <span id="doc-eta" class="text-ink-faint"></span>
+                            </div>
+                            <button id="doc-analyze-btn" onclick="analyzeDocContent()" class="ml-auto bg-accent hover:bg-accent-hover text-white px-5 py-2 rounded-tight text-xs font-medium transition flex items-center gap-2 shadow-sm">
+                                <span>Create document notes</span>
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+
+                        <!-- Interactive study practice, also available before summarizing a document. -->
+                        <section id="study-quiz" class="bg-canvas border border-line rounded-card p-5 space-y-4" aria-labelledby="quiz-heading">
+                            <div>
+                                <h2 id="quiz-heading" class="text-sm font-semibold text-ink">Practice with a quiz</h2>
+                                <p class="text-xs text-ink-muted mt-1">Use your document, or enter an exam topic. Answer one question at a time and learn from the explanations.</p>
+                            </div>
+                            <label for="quiz-saved-note" class="text-xs text-ink">Use a saved note (optional)</label>
+                            <select id="quiz-saved-note" class="w-full text-xs bg-surface border border-line rounded-tight px-3 py-2 text-ink"><option value="">Current document or pasted notes</option></select>
+                            <label for="quiz-topic" class="text-xs text-ink">Topic or focus (optional when a document is loaded)</label>
+                            <input id="quiz-topic" type="text" maxlength="1000" placeholder="e.g. CPU scheduling for my operating systems exam" class="w-full px-3 py-2 text-xs bg-surface border border-line rounded-tight text-ink">
+                            <div class="flex flex-wrap items-center gap-3">
+                                <label class="text-xs text-ink" for="quiz-difficulty">Difficulty</label>
+                                <select id="quiz-difficulty" class="text-xs bg-surface border border-line rounded-tight px-2 py-2">
+                                    <option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option>
+                                </select>
+                                <label class="text-xs text-ink" for="quiz-count">Questions</label>
+                                <select id="quiz-count" class="text-xs bg-surface border border-line rounded-tight px-2 py-2">
+                                    <option value="3">3</option><option value="5" selected>5</option><option value="10">10</option>
+                                </select>
+                                <label class="text-xs text-ink" for="quiz-timer-duration">Timer</label>
+                                <select id="quiz-timer-duration" class="text-xs bg-surface border border-line rounded-tight px-2 py-2"><option value="0">Off</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option></select>
+                                <button id="quiz-generate-btn" type="button" onclick="generateDocumentQuiz()" class="bg-accent text-white rounded-tight px-4 py-2 text-xs font-medium">Quiz me</button>
+                                <span id="quiz-timer" class="text-xs font-mono text-ink-muted" role="timer" aria-live="off">Untimed</span>
+                            </div>
+                            <p id="quiz-status" class="text-xs text-ink-muted" role="status" aria-live="polite"></p>
+                            <div id="quiz-stage" class="space-y-3"></div>
+                        </section>
+
+                        <!-- Document Results & Interactive Ask Doc (Q&A) -->
+                        <div id="doc-results" class="hidden pt-6 border-t border-line space-y-5">
+                            <div class="flex items-start justify-between">
+                                <div>
+                                    <span class="px-2 py-0.5 rounded-tight text-[10px] font-mono uppercase bg-accent-tint text-accent">
+                                        DOCUMENT INSIGHTS
+                                    </span>
+                                    <h2 id="d-res-title" class="text-lg font-display font-bold text-ink mt-1"></h2>
+                                </div>
+                                <div class="flex items-center gap-2 font-mono text-xs">
+                                    <button onclick="downloadCurrentNote('pdf')" class="px-2.5 py-1 bg-canvas hover:bg-surface-muted text-ink border border-line rounded-tight transition shadow-sm">
+                                        PDF
+                                    </button>
+                                    <button onclick="downloadCurrentNote('md')" class="px-2.5 py-1 bg-canvas hover:bg-surface-muted text-ink border border-line rounded-tight transition shadow-sm">
+                                        Markdown
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bg-canvas border border-line rounded-card p-4">
+                                <h4 class="text-[10px] font-mono uppercase tracking-wider text-accent mb-1">Executive Summary</h4>
+                                <p id="d-res-summary" class="text-xs text-ink leading-relaxed"></p>
+                            </div>
+
+                            <!-- Key Terms & Revision Questions Grid -->
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-canvas border border-line rounded-card p-4">
+                                    <h4 class="text-xs font-semibold text-ink mb-2">Key Definitions</h4>
+                                    <div id="d-res-terms" class="space-y-2 text-xs"></div>
+                                </div>
+                                <div class="bg-canvas border border-line rounded-card p-4">
+                                    <h4 class="text-xs font-semibold text-ink mb-2">Study Questions</h4>
+                                    <ul id="d-res-questions" class="space-y-1.5 text-xs text-ink-muted list-decimal pl-4"></ul>
+                                </div>
+                            </div>
+
+                            <!-- INTERACTIVE Q&A / ASK YOUR DOC PANEL -->
+                            <div class="bg-canvas border border-line rounded-card p-5 space-y-3">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-accent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                                    <h4 class="text-xs font-semibold text-ink">Ask Questions About This Document</h4>
+                                </div>
+                                <div class="flex gap-2">
+                                    <input type="text" id="doc-qa-question" placeholder="e.g. What is the difference between preemptive and non-preemptive scheduling?" class="flex-1 px-3 py-1.5 text-xs bg-surface border border-line rounded-tight focus:outline-none focus:border-accent text-ink placeholder:text-ink-faint font-mono">
+                                    <select id="doc-answer-style" aria-label="Response style" class="text-xs bg-surface border border-line rounded-tight px-2 text-ink">
+                                        <option value="explain">Explain</option><option value="quiz">Quiz me</option>
+                                    </select>
+                                    <button onclick="askDocQuestion()" id="doc-qa-btn" class="bg-accent hover:bg-accent-hover text-white px-4 py-1.5 rounded-tight text-xs font-medium transition flex items-center gap-1.5 shadow-sm">
+                                        <span>Ask AI</span>
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                    </button>
+                                </div>
+                                <div id="doc-qa-answer-box" class="hidden text-xs text-ink bg-surface p-4 rounded-tight border border-line leading-relaxed whitespace-pre-wrap"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- ============================================================== -->
+                <!-- 4. WRITING LAB VIEW (Renamed from ZeroGPT Suite)               -->
+                <!-- ============================================================== -->
+                <div id="view-quiz" class="hidden space-y-6 max-w-6xl mx-auto">
+                    <div class="workspace-heading">
+                        <div><p class="eyebrow">RECALL / PRACTICE</p><h1>Make it stick.</h1><p class="page-description">Turn any topic into focused practice questions. Answer one at a time, then review what to revisit.</p></div>
+                        <figure class="quiz-heading-art"><img src="/assets/quiz-practice.png" alt="Flashcards ready for a practice session"></figure>
+                        <div class="edition-mark"><span>ACTIVE RECALL</span><span>Learn by retrieving.</span></div>
+                    </div>
+                    <section class="bg-surface border border-line rounded-card p-5 sm:p-7 space-y-5" aria-labelledby="standalone-quiz-heading">
+                        <div><p class="eyebrow">NEW PRACTICE SET</p><h2 id="standalone-quiz-heading" class="text-lg font-semibold text-ink">What are you studying?</h2><p class="text-xs text-ink-muted mt-1">Use a specific topic or exam objective for more focused questions.</p></div>
+                        <label for="standalone-quiz-saved-note" class="block text-xs font-medium text-ink">Quiz from a saved note (optional)</label>
+                        <select id="standalone-quiz-saved-note" class="w-full text-xs bg-canvas border border-line rounded-tight px-3 py-2.5 text-ink"><option value="">Use general topic knowledge</option></select>
+                        <label for="standalone-quiz-topic" class="block text-xs font-medium text-ink">Topic</label>
+                        <input id="standalone-quiz-topic" type="text" maxlength="1000" placeholder="e.g. CPU scheduling algorithms and their tradeoffs" class="w-full px-3 py-3 text-sm bg-canvas border border-line rounded-tight text-ink" autocomplete="off">
+                        <div class="flex flex-wrap items-end gap-3">
+                            <div class="space-y-1.5"><label class="block text-xs font-medium text-ink" for="standalone-quiz-difficulty">Difficulty</label><select id="standalone-quiz-difficulty" class="text-xs bg-canvas border border-line rounded-tight px-3 py-2.5 text-ink"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Hard</option></select></div>
+                            <div class="space-y-1.5"><label class="block text-xs font-medium text-ink" for="standalone-quiz-count">Questions</label><select id="standalone-quiz-count" class="text-xs bg-canvas border border-line rounded-tight px-3 py-2.5 text-ink"><option value="3">3 questions</option><option value="5" selected>5 questions</option><option value="10">10 questions</option></select></div>
+                            <div class="space-y-1.5"><label class="block text-xs font-medium text-ink" for="standalone-quiz-timer-duration">Timer</label><select id="standalone-quiz-timer-duration" class="text-xs bg-canvas border border-line rounded-tight px-3 py-2.5 text-ink"><option value="0">Off</option><option value="300">5 min</option><option value="600">10 min</option><option value="900">15 min</option></select></div>
+                            <button id="standalone-quiz-generate-btn" type="button" onclick="generateDocumentQuiz('standalone')" class="bg-accent text-white rounded-tight px-5 py-2.5 text-xs font-semibold">Create quiz</button>
+                            <span id="standalone-quiz-timer" class="text-xs font-mono text-ink-muted" role="timer" aria-live="off">Untimed</span>
+                        </div>
+                        <p id="standalone-quiz-status" class="text-xs text-ink-muted" role="status" aria-live="polite"></p>
+                        <div id="standalone-quiz-stage" class="space-y-3"></div>
+                    </section>
+                    <section class="bg-surface border border-line rounded-card p-5 sm:p-7 space-y-4" aria-labelledby="quiz-history-heading">
+                        <div><p class="eyebrow">YOUR PRACTICE</p><h2 id="quiz-history-heading" class="text-lg font-semibold text-ink">Quiz history</h2><p class="text-xs text-ink-muted mt-1">Attempts are saved in this browser on this device.</p></div>
+                        <div class="grid gap-3 sm:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+                            <div id="quiz-streak-summary" class="border border-line rounded-tight p-4" aria-live="polite"></div>
+                            <div id="quiz-topic-progress" class="border border-line rounded-tight p-4 space-y-3" aria-live="polite"></div>
+                        </div>
+                        <div id="standalone-quiz-history" class="space-y-3" aria-live="polite"></div>
+                    </section>
+                </div>
+
+                <div id="view-writing" class="hidden space-y-6 max-w-6xl mx-auto">
+                    <!-- Brand Header -->
+                    <div class="bg-surface rounded-card border border-line p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-7 h-7 rounded-tight bg-canvas border border-line flex items-center justify-center text-accent shadow-sm">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                </div>
+                                <h1 class="text-sm font-semibold tracking-tight text-ink flex items-center gap-2">
+                                    <span>Writing Lab</span>
+                                    <span class="text-[10px] font-mono bg-accent-tint text-accent px-2 py-0.5 rounded-full">Style &amp; Revision</span>
+                                </h1>
+                            </div>
+                            <span class="text-[11px] font-mono text-ink-faint">Gemini Engine</span>
+                        </div>
+
+                        <h2 id="zg-headline" class="text-xl sm:text-2xl font-display font-bold text-ink max-w-3xl leading-snug">
+                            Paraphrase any text instantly with high accuracy and maintain the original context
+                        </h2>
+                        <p id="zg-subheadline" class="text-ink-muted text-xs mt-1 max-w-2xl">
+                            Writing Lab's AI-powered Paraphraser helps rewrite, edit, and reformulate the tone of your text.
+                        </p>
+                    </div>
+
+                    <!-- Tools Layout -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+                        <!-- Left Tools Menu -->
+                        <div class="bg-surface rounded-card border border-line p-2 space-y-0.5 shadow-sm">
+                            <div class="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-ink-faint">Tools</div>
+
+                            <button onclick="setZeroGptTool('paraphrase')" id="zg-nav-paraphrase" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium zg-tab-active transition text-left">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                <span>Paraphraser</span>
+                            </button>
+                            <button onclick="setZeroGptTool('detect')" id="zg-nav-detect" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>
+                                <span>AI Detector</span>
+                            </button>
+                            <button onclick="setZeroGptTool('humanize')" id="zg-nav-humanize" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                                <span>Humanizer</span>
+                            </button>
+                            <button onclick="setZeroGptTool('grammar')" id="zg-nav-grammar" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>Grammar Check</span>
+                            </button>
+                            <button onclick="setZeroGptTool('translate')" id="zg-nav-translate" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" x2="22" y1="12" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                                <span>Translator</span>
+                            </button>
+                            <button onclick="setZeroGptTool('summarize')" id="zg-nav-summarize" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="3" y1="6" y2="6"/><line x1="17" x2="3" y1="12" y2="12"/><line x1="9" x2="3" y1="18" y2="18"/></svg>
+                                <span>Summarizer</span>
+                            </button>
+                        </div>
+
+                        <!-- Editor -->
+                        <div class="md:col-span-3 space-y-4">
+                            <div class="bg-surface rounded-card border border-line p-5 space-y-4 shadow-sm">
+                                <div class="flex items-center justify-between text-xs text-ink-muted">
+                                    <span id="zg-input-label" class="font-medium text-ink">Enter text to paraphrase:</span>
+                                    <div class="flex items-center gap-3 font-mono text-[11px]">
+                                        <span id="zg-word-count" class="text-ink-faint">0 Words</span>
+                                        <button onclick="loadZeroGptSample()" class="text-accent hover:underline">Sample</button>
+                                        <button onclick="document.getElementById('zg-text-input').value = ''; updateWordCount();" class="text-ink-faint hover:text-ink">Clear</button>
+                                    </div>
+                                </div>
+
+                                <textarea id="zg-text-input" rows="7" oninput="updateWordCount()" placeholder="Enter or paste text here..." class="w-full p-3.5 text-xs bg-canvas text-ink border border-line rounded-tight focus:outline-none focus:border-accent transition font-mono resize-y"></textarea>
+
+                                <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-line">
+                                    <div class="flex flex-wrap items-center gap-3 text-xs">
+                                        <div id="zg-tone-wrapper" class="flex items-center gap-2">
+                                            <span class="text-ink-muted font-mono text-[11px]">Tone:</span>
+                                            <select id="zg-tone-select" class="border border-line rounded-tight px-2.5 py-1 bg-canvas text-xs font-mono text-ink focus:outline-none focus:border-accent">
+                                                <option value="Standard">Standard (Balanced)</option>
+                                                <option value="Fluency">Fluency (Smooth English)</option>
+                                                <option value="Formal">Formal (Professional)</option>
+                                                <option value="Academic">Academic (Scholarly)</option>
+                                                <option value="Simple">Simple (Clear &amp; Direct)</option>
+                                                <option value="Creative">Creative (Vivid phrasing)</option>
+                                                <option value="Expand">Expand (Elaborate)</option>
+                                                <option value="Shorten">Shorten (Punchy &amp; Concise)</option>
+                                            </select>
+                                        </div>
+
+                                        <div id="zg-lang-wrapper" class="hidden items-center gap-2">
+                                            <span class="text-ink-muted font-mono text-[11px]">Target Language:</span>
+                                            <select id="zg-target-lang" class="border border-line rounded-tight px-2.5 py-1 bg-canvas text-xs font-mono text-ink focus:outline-none focus:border-accent">
+                                                <option value="Spanish">Spanish</option>
+                                                <option value="French">French</option>
+                                                <option value="German">German</option>
+                                                <option value="Hindi">Hindi</option>
+                                                <option value="Japanese">Japanese</option>
+                                                <option value="Chinese (Mandarin)">Chinese</option>
+                                            </select>
+                                        </div>
+
+                                        <label class="flex items-center gap-2 cursor-pointer select-none font-mono text-[11px] text-ink-muted">
+                                            <input type="checkbox" id="zg-thinking-toggle" class="rounded accent-accent">
+                                            <span>Deep Processing</span>
+                                        </label>
+                                    </div>
+
+                                    <button id="zg-action-btn" onclick="executeZeroGptAction()" class="bg-accent hover:bg-accent-hover text-white font-medium px-5 py-2 rounded-tight text-xs transition flex items-center gap-2 shadow-sm">
+                                        <span id="zg-btn-text">Paraphrase Text</span>
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Results Card -->
+                            <div id="zg-results-card" class="hidden bg-surface rounded-card border border-line p-5 space-y-4 shadow-sm">
+                                <div class="flex items-center justify-between pb-2.5 border-b border-line">
+                                    <h3 class="text-xs font-semibold text-ink">Output Result</h3>
+                                    <div class="flex items-center gap-2 font-mono text-xs">
+                                        <button onclick="copyZeroGptResult()" class="px-2.5 py-1 bg-canvas hover:bg-surface-muted text-ink border border-line rounded-tight transition shadow-sm">
+                                            Copy
+                                        </button>
+                                        <button onclick="sendResultToDocs()" class="px-2.5 py-1 bg-accent-tint text-accent border border-accent/20 rounded-tight transition shadow-sm">
+                                            Send to Docs
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div id="zg-ai-gauge-container" class="hidden bg-canvas p-4 rounded-tight border border-line space-y-2">
+                                    <div class="flex justify-between items-center text-xs">
+                                        <span class="font-medium text-ink" id="zg-verdict-text">AI Content Analysis</span>
+                                        <span class="font-mono font-bold" id="zg-score-badge">0% AI</span>
+                                    </div>
+                                    <div class="w-full bg-surface-muted rounded-full h-2 overflow-hidden flex">
+                                        <div id="zg-bar-human" class="bg-emerald-600 h-full transition-all duration-300" style="width: 50%"></div>
+                                        <div id="zg-bar-ai" class="bg-accent h-full transition-all duration-300" style="width: 50%"></div>
+                                    </div>
+                                    <div class="flex justify-between text-[11px] font-mono text-ink-muted">
+                                        <span id="zg-human-label">Human: 50%</span>
+                                        <span id="zg-ai-label">AI Generated: 50%</span>
+                                    </div>
+                                    <p id="zg-analysis-text" class="text-xs text-ink-muted pt-1 leading-relaxed"></p>
+                                </div>
+
+                                <div id="zg-output-content" class="text-xs leading-relaxed bg-canvas p-4 rounded-tight border border-line whitespace-pre-wrap font-mono"></div>
+                                <div id="zg-extra-meta" class="hidden text-xs text-ink-muted bg-canvas p-3 rounded-tight border border-line font-mono"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+            <section id="local-media-dock" class="local-media-dock" aria-label="Recording playback" hidden>
+                <div class="media-dock-bar">
+                    <div class="media-dock-label"><span>Local recording</span><strong id="media-file-title"></strong></div>
+                    <div id="media-native-player"></div>
+                    <button type="button" class="quiet-button" id="media-transcript-toggle" aria-expanded="false" aria-controls="media-transcript-panel">Transcript</button>
+                </div>
+                <div id="media-transcript-panel" class="media-transcript-panel" hidden>
+                    <div id="media-transcript-text"></div>
+                    <div id="media-bookmarks-panel" class="bookmarks-panel" hidden>
+                        <div class="text-xs font-bold text-ink mb-1">Audio Bookmarks</div>
+                        <ul id="media-bookmarks-list" class="divide-y divide-line"></ul>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Toast Notification Stack -->
+    <div id="toast-stack" class="toast-stack" aria-live="polite" aria-relevant="additions"></div>
+
+    <!-- Settings & Diagnostics Modal -->
+    <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title" onclick="if(event.target===this)closeModal('settings-modal')">
+        <div class="modal-box space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-line">
+                <h2 id="settings-modal-title" class="text-lg font-display font-bold text-ink">System &amp; Settings</h2>
+                <button type="button" class="quiet-button" onclick="closeModal('settings-modal')" aria-label="Close settings">Close</button>
+            </div>
+            <div id="settings-health-body" class="space-y-2 text-xs text-ink-muted">Loading system status…</div>
+            <div class="flex items-center justify-between pt-2 border-t border-line">
+                <span class="text-xs text-ink-muted">Appearance theme</span>
+                <button type="button" class="quiet-button" onclick="toggleTheme()">Toggle Dark / Light</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcuts-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title" onclick="if(event.target===this)closeModal('shortcuts-modal')">
+        <div class="modal-box space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-line">
+                <h2 id="shortcuts-modal-title" class="text-lg font-display font-bold text-ink">Keyboard Shortcuts</h2>
+                <button type="button" class="quiet-button" onclick="closeModal('shortcuts-modal')" aria-label="Close shortcuts">Close</button>
+            </div>
+            <div class="space-y-2.5 text-xs text-ink-muted">
+                <div class="flex justify-between"><span>Overview</span><span class="kbd">Ctrl + 1</span></div>
+                <div class="flex justify-between"><span>Meetings &amp; Video</span><span class="kbd">Ctrl + 2</span></div>
+                <div class="flex justify-between"><span>PDF &amp; Docs</span><span class="kbd">Ctrl + 3</span></div>
+                <div class="flex justify-between"><span>Writing Lab</span><span class="kbd">Ctrl + 4</span></div>
+                <div class="flex justify-between"><span>Quiz practice</span><span class="kbd">Ctrl + 5</span></div>
+                <div class="flex justify-between"><span>Focus Library Search</span><span class="kbd">Ctrl + /</span></div>
+                <div class="flex justify-between"><span>Toggle Shortcuts Help</span><span class="kbd">Ctrl + ?</span></div>
+                <div class="flex justify-between"><span>Close Open Modal</span><span class="kbd">Escape</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT ==================== -->
+
+<script>
+
+        const API_URL = window.location.protocol.startsWith('http')
+            ? `${window.location.origin}/api`
+            : 'http://127.0.0.1:5000/api';
+            
+        let currentLoadedDocText = '';
+        let activeZgTool = 'paraphrase';
+        let currentMeetingRawTranscript = '';
+        let currentMeetingResultJson = null;
+
+        // ==============================================================
+        // DYNAMIC ROTATING HERO HEADLINE
+        // ==============================================================
+        // ==============================================================
+        // TOP SCROLL PROGRESS BAR & STICKY GLASS NAVBAR
+        // ==============================================================
+        function handleLandingScroll() {
+            const bar = document.getElementById('landing-scroll-progress-bar');
+            const nav = document.querySelector('.lp-nav');
+            const landing = document.getElementById('view-landing');
+            if (!landing || landing.classList.contains('hidden')) return;
+
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            if (bar && docHeight > 0) {
+                const progress = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+                bar.style.width = `${progress}%`;
+            }
+
+            if (nav) {
+                if (scrollTop > 20) {
+                    nav.classList.add('nav-scrolled');
+                } else {
+                    nav.classList.remove('nav-scrolled');
+                }
+            }
+        }
+        window.addEventListener('scroll', handleLandingScroll, { passive: true });
+
+        // ==============================================================
+        // SCROLL REVEAL (INTERSECTION OBSERVER)
+        // ==============================================================
+        function initScrollReveals() {
+            if (!('IntersectionObserver' in window)) return;
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-revealed');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal-on-scroll, .feat, .step, .card-lift').forEach(el => {
+                observer.observe(el);
+            });
+        }
+        window.addEventListener('DOMContentLoaded', initScrollReveals);
+
+        // ==============================================================
+        // WORKSPACE / LANDING NAVIGATION
+        // ==============================================================
+        function openLandingPage() {
+            document.getElementById('view-login').classList.add('hidden');
+            document.body.classList.remove('overflow-hidden', 'h-screen');
+            document.getElementById('view-landing').classList.remove('hidden');
+            document.getElementById('app-container').classList.add('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function showLoginPage() {
+            document.getElementById('view-landing').classList.add('hidden');
+            document.getElementById('app-container').classList.add('hidden');
+            document.getElementById('view-login').classList.remove('hidden');
+            document.body.classList.remove('overflow-hidden', 'h-screen');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            document.getElementById('login-email')?.focus({ preventScroll: true });
+        }
+
+        function handleLoginSubmit(event) {
+            event.preventDefault();
+            showLoginNotice('Account sign-in is not connected in this local build. Open the local workspace to continue.');
+        }
+
+        function showLoginNotice(message) {
+            const status = document.getElementById('login-status');
+            if (status) status.textContent = message;
+        }
+
+        function toggleLoginPassword() {
+            const password = document.getElementById('login-password');
+            const toggle = document.getElementById('login-password-toggle');
+            const showing = password.type === 'password';
+            password.type = showing ? 'text' : 'password';
+            toggle.textContent = showing ? 'Hide' : 'Show';
+            toggle.setAttribute('aria-label', showing ? 'Hide password' : 'Show password');
+            toggle.setAttribute('aria-pressed', String(showing));
+        }
+
+        function enterWorkspace(tab = 'workspace') {
+            document.getElementById('view-login').classList.add('hidden');
+            document.getElementById('view-landing').classList.add('hidden');
+            document.getElementById('app-container').classList.remove('hidden');
+            document.body.classList.add('overflow-hidden', 'h-screen');
+            switchView(tab);
+        }
+
+        function scrollToSection(id) {
+            const el = document.getElementById(id);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function heroTryIt() {
+            const input = document.getElementById('hero-url-input');
+            const val = input ? input.value.trim() : '';
+            if (!val) {
+                enterWorkspace('workspace');
+                return;
+            }
+            if (val.includes('youtube.com') || val.includes('youtu.be')) {
+                enterWorkspace('meetings');
+                setTimeout(() => {
+                    const mTxt = document.getElementById('meeting-text-input');
+                    if (mTxt) mTxt.value = val;
+                }, 150);
+            } else if (val.endsWith('.pdf') || val.length > 500) {
+                enterWorkspace('docs');
+                setTimeout(() => {
+                    const dTxt = document.getElementById('doc-text-input');
+                    if (dTxt) dTxt.value = val;
+                }, 150);
+            } else {
+                enterWorkspace('meetings');
+                setTimeout(() => {
+                    const mTxt = document.getElementById('meeting-text-input');
+                    if (mTxt) mTxt.value = val;
+                }, 150);
+            }
+        }
+
+        function toggleFaqAccordion(card) {
+            const body = card.querySelector('.faq-a');
+            const icon = card.querySelector('.faq-icon');
+            if (!body) return;
+            const isHidden = body.classList.contains('hidden');
+            document.querySelectorAll('.faq-a').forEach(b => b.classList.add('hidden'));
+            document.querySelectorAll('.faq-icon').forEach(i => i.innerText = '+');
+            if (isHidden) {
+                body.classList.remove('hidden');
+                if (icon) icon.innerText = '−';
+            }
+        }
+
+        // ==============================================================
+        // MEETING RESULTS DIFF TAB SWITCHER
+        // ==============================================================
+        function switchMeetingResultTab(tabName) {
+            const panes = ['exec', 'diff', 'raw'];
+            panes.forEach(p => {
+                const pane = document.getElementById(`m-tab-pane-${escapeHtml(p)}`);
+                const btn = document.getElementById(`m-tab-btn-${escapeHtml(p)}`);
+                if (pane) pane.classList.add('hidden');
+                if (btn) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition text-slate-600 hover:text-slate-900 hover:bg-slate-100';
+                }
+            });
+
+            const activePane = document.getElementById(`m-tab-pane-${tabName}`);
+            const activeBtn = document.getElementById(`m-tab-btn-${tabName}`);
+            if (activePane) activePane.classList.remove('hidden');
+            if (activeBtn) {
+                activeBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-bold transition bg-emerald-100 text-emerald-800 border border-emerald-300';
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const stack = document.getElementById('toast-stack');
+            if (!stack) return;
+            const icons = { success: '✓', error: '!', warning: '⚠', info: 'i' };
+            const toast = document.createElement('div');
+            toast.className = `toast toast--${type}`;
+            toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+            toast.innerHTML = `
+                <span class="toast-icon" aria-hidden="true">${icons[type] || icons.info}</span>
+                <div class="toast-body">${escapeHtml(message)}</div>
+                <button type="button" class="toast-close" aria-label="Dismiss notification">&times;</button>
+                <div class="toast-progress"></div>
+            `;
+            const closeBtn = toast.querySelector('.toast-close');
+            const removeToast = () => toast.remove();
+            closeBtn.addEventListener('click', removeToast);
+            stack.appendChild(toast);
+            setTimeout(removeToast, 4100);
+        }
+
+        function copyMeetingRawTranscript() {
+            if (!currentMeetingRawTranscript) return;
+            navigator.clipboard.writeText(currentMeetingRawTranscript).then(() => {
+                showToast('Verbatim transcript copied to clipboard', 'success');
+            }).catch(() => showToast('Could not copy transcript', 'error'));
+        }
+
+
+function switchView(viewName) {
+            if (typeof syncMediaDock === 'function') syncMediaDock(viewName);
+            const showLibrary = viewName === 'recent';
+            if (showLibrary) viewName = 'workspace';
+            document.body.classList.remove('navigation-open');
+            const menu = document.getElementById('mobile-menu');
+            if (menu) menu.setAttribute('aria-expanded', 'false');
+            if (showLibrary) setTimeout(() => document.getElementById('recent-work-tbody').scrollIntoView({behavior:'smooth', block:'center'}), 50);
+            const tabs = ['workspace', 'meetings', 'docs', 'writing', 'quiz'];
+            tabs.forEach(t => {
+                const el = document.getElementById(`view-${t}`);
+                const nav = document.getElementById(`nav-${t}`);
+                if (el) el.classList.add('hidden');
+                if (nav) {
+                    nav.removeAttribute('aria-current');
+                    nav.className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left';
+                }
+            });
+
+            const activeEl = document.getElementById(`view-${viewName}`);
+            const activeNav = document.getElementById(showLibrary ? 'nav-recent' : `nav-${viewName}`);
+            if (activeEl) {
+                activeEl.classList.remove('hidden');
+                const heading = activeEl.querySelector('h1, h2');
+                if (heading) {
+                    heading.setAttribute('tabindex', '-1');
+                    heading.focus({ preventScroll: true });
+                }
+            }
+            if (activeNav) {
+                activeNav.setAttribute('aria-current', 'page');
+                if (viewName === 'writing') {
+                    activeNav.className = 'w-full flex items-center justify-between px-3 py-2 rounded-tight text-xs font-medium tab-active transition text-left';
+                } else {
+                    activeNav.className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium tab-active transition text-left';
+                }
+            }
+        }
+
+        // Backend health check
+        async function checkBackend() {
+            const pill = document.getElementById('backend-status-pill');
+            try {
+                const res = await fetch(`${API_URL}/health`);
+                if (res.ok) {
+                    pill.className = 'px-2.5 py-0.5 bg-canvas border border-line rounded-full text-[11px] font-mono text-ink-muted flex items-center gap-1.5';
+                    pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Backend online';
+                } else {
+                    throw new Error();
+                }
+            } catch (e) {
+                pill.className = 'px-2.5 py-0.5 bg-canvas border border-line rounded-full text-[11px] font-mono text-accent flex items-center gap-1.5';
+                pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-accent"></span> Backend offline';
+            }
+        }
+        checkBackend();
+        setInterval(checkBackend, 5000);
+
+        // ----------------- MEETINGS AGENT -----------------
+        const meetingFile = document.getElementById('meeting-file');
+        const meetingDrop = document.getElementById('meeting-dropzone');
+        const meetingDropPreview = document.getElementById('meeting-drop-preview');
+
+        meetingFile.addEventListener('change', () => {
+            if (meetingDropPreview) meetingDropPreview.classList.add('hidden');
+            if (meetingFile.files[0]) {
+                const badge = document.getElementById('meeting-file-name');
+                badge.innerText = `Selected: ${meetingFile.files[0].name} (${(meetingFile.files[0].size/1024).toFixed(1)} KB)`;
+                badge.classList.remove('hidden');
+            }
+        });
+
+        meetingDrop.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            meetingDrop.classList.add('drag-over');
+            const item = e.dataTransfer?.items?.[0];
+            const draggedFile = e.dataTransfer?.files?.[0];
+            if (meetingDropPreview) {
+                if (draggedFile) {
+                    meetingDropPreview.innerText = `Drop to attach: ${draggedFile.name} (${(draggedFile.size / 1024).toFixed(1)} KB)`;
+                } else if (item && item.kind === 'file') {
+                    meetingDropPreview.innerText = `Release to attach ${item.type || 'audio/video'} file`;
+                }
+                meetingDropPreview.classList.remove('hidden');
+            }
+        });
+
+        meetingDrop.addEventListener('dragleave', () => {
+            meetingDrop.classList.remove('drag-over');
+            if (meetingDropPreview) meetingDropPreview.classList.add('hidden');
+        });
+
+        meetingDrop.addEventListener('drop', (e) => {
+            e.preventDefault();
+            meetingDrop.classList.remove('drag-over');
+            if (meetingDropPreview) meetingDropPreview.classList.add('hidden');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                meetingFile.files = e.dataTransfer.files;
+                meetingFile.dispatchEvent(new Event('change'));
+                showToast(`Attached ${e.dataTransfer.files[0].name}`, 'info');
+            }
+        });
+
+        function loadSampleMeetingAudio() {
+            document.getElementById('meeting-text-input').value = 
+                "Welcome everyone to the Q4 Product Engineering Sync. Let's review our launch checklist and database migration progress. " +
+                "After evaluating PostgreSQL and SQLite for our local desktop distribution, we have officially decided to use SQLite in WAL mode. " +
+                "Action items for this week: Rohan must complete the REST API rate-limiting middleware by Thursday evening, high priority. " +
+                "Second, Ananya will finalize the PDF export styling and run cross-browser tests by Friday at 5 PM. " +
+                "One open question is whether we should support multilingual audio transcription in version two.";
+            showToast('Loaded sample meeting transcript', 'info');
+        }
+
+        function loadSampleYouTube() {
+            document.getElementById('meeting-text-input').value = "https://www.youtube.com/watch?v=dQw4w9WgXcQ";
+            showToast('Sample YouTube link inserted', 'info');
+        }
+
+        function startEtaCounter(etaEl, file, text) {
+            const startedAt = Date.now();
+            const estSeconds = file
+                ? Math.max(12, Math.round((file.size / (1024 * 1024)) * 18))
+                : Math.max(4, Math.round(((text || '').split(/\s+/).length / 600) * 5));
+            const render = () => {
+                if (!etaEl) return;
+                const elapsed = Math.floor((Date.now() - startedAt) / 1000);
+                const rem = Math.max(0, estSeconds - elapsed);
+                etaEl.innerText = rem > 0 ? `(~${rem}s est · ${elapsed}s elapsed)` : `(${elapsed}s elapsed)`;
+            };
+            render();
+            return setInterval(render, 1000);
+        }
+
+        function subscribeJobUpdates(jobId, onUpdate, onError) {
+            let closed = false;
+            let pollInterval = null;
+            let source = null;
+
+            const stop = () => {
+                closed = true;
+                if (source) source.close();
+                if (pollInterval) clearInterval(pollInterval);
+            };
+
+            const startPolling = () => {
+                if (closed || pollInterval) return;
+                pollInterval = setInterval(async () => {
+                    try {
+                        const res = await fetch(`${API_URL}/jobs/${jobId}`);
+                        const data = await res.json();
+                        if (!res.ok) throw new Error(data.error || 'Could not check progress.');
+                        onUpdate(data, stop);
+                    } catch (err) {
+                        stop();
+                        onError(err);
+                    }
+                }, 1500);
+            };
+
+            if (typeof EventSource === 'function') {
+                source = new EventSource(`${API_URL}/jobs/${jobId}/stream`);
+                source.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        onUpdate(data, stop);
+                    } catch {}
+                };
+                source.onerror = () => {
+                    if (source) {
+                        source.close();
+                        source = null;
+                    }
+                    startPolling();
+                };
+            } else {
+                startPolling();
+            }
+            return stop;
+        }
+
+        async function analyzeMeetingContent() {
+            const file = meetingFile.files[0];
+            const text = document.getElementById('meeting-text-input').value.trim();
+
+            if (!file && !text) {
+                showToast('Upload an audio/video file or paste a transcript / YouTube link.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('meeting-analyze-btn');
+            const statusDisplay = document.getElementById('meeting-status-display');
+            const statusText = document.getElementById('meeting-status-text');
+            const etaEl = document.getElementById('meeting-eta');
+            const cardContainer = document.getElementById('meeting-card-container');
+
+            btn.disabled = true;
+            statusDisplay.classList.remove('hidden');
+            statusText.innerText = "Preparing your source…";
+            setTranscriptionStage('queued', Boolean(file));
+            if (file) {
+                updateMediaTranscript('Processing this recording. The transcript will appear when speech recognition finishes.');
+                document.getElementById('media-transcript-panel').hidden = false;
+                document.getElementById('media-transcript-toggle').setAttribute('aria-expanded', 'true');
+            }
+
+            if (cardContainer) cardContainer.classList.add('scanning-active');
+
+            const formData = new FormData();
+            if (file) {
+                formData.append('file', file);
+            } else {
+                formData.append('text', text);
+            }
+            formData.append('mode', 'meeting');
+            const langEl = document.getElementById('meeting-language');
+            const tplEl = document.getElementById('meeting-template');
+            if (langEl) formData.append('language', langEl.value);
+            if (tplEl) formData.append('template', tplEl.value);
+
+            try {
+                const res = await fetch(`${API_URL}/jobs`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.error || "Failed to create job.");
+
+                pollMeetingJob(data.job_id, file, text, etaEl);
+
+            } catch (err) {
+                showToast(err.message, 'error');
+                btn.disabled = false;
+                statusText.innerText = err.message;
+                if (etaEl) etaEl.innerText = '';
+                setTranscriptionStage('failed', Boolean(file));
+                if (cardContainer) cardContainer.classList.remove('scanning-active');
+            }
+        }
+
+        function pollMeetingJob(jobId, file, text = '', etaEl = document.getElementById('meeting-eta')) {
+            let transcriptShown = false;
+            const statusText = document.getElementById('meeting-status-text');
+            const cardContainer = document.getElementById('meeting-card-container');
+            const etaTimer = startEtaCounter(etaEl, file, text);
+
+            subscribeJobUpdates(jobId, (data, stop) => {
+                statusText.innerText = data.progress || 'Processing…';
+                if (!transcriptShown && file && file === meetingFile.files[0] && data.transcript) {
+                    updateMediaTranscript(data.transcript, data.segments);
+                    transcriptShown = true;
+                }
+                setTranscriptionStage(data.status, Boolean(file));
+
+                if (data.status === 'done') {
+                    stop();
+                    clearInterval(etaTimer);
+                    if (etaEl) etaEl.innerText = '';
+                    document.getElementById('meeting-status-display').classList.add('hidden');
+                    document.getElementById('meeting-analyze-btn').disabled = false;
+                    if (cardContainer) cardContainer.classList.remove('scanning-active');
+                    currentNoteIds.meetings = jobId;
+                    renderMeetingResults(data.result, data.transcript || '');
+                    loadRecentWork();
+                    showToast('Meeting notes ready', 'success');
+                } else if (data.status === 'failed') {
+                    stop();
+                    clearInterval(etaTimer);
+                    if (etaEl) etaEl.innerText = '';
+                    document.getElementById('meeting-analyze-btn').disabled = false;
+                    if (cardContainer) cardContainer.classList.remove('scanning-active');
+                    statusText.innerText = `Failed: ${data.error}`;
+                    showToast(data.error || 'Meeting processing failed', 'error');
+                }
+            }, (e) => {
+                clearInterval(etaTimer);
+                if (etaEl) etaEl.innerText = '';
+                document.getElementById('meeting-analyze-btn').disabled = false;
+                setTranscriptionStage('failed', Boolean(file));
+                statusText.innerText = e.message;
+                if (cardContainer) cardContainer.classList.remove('scanning-active');
+                showToast(e.message || 'Connection error', 'error');
+            });
+        }
+
+        // Treat document text and AI output as untrusted text in HTML templates.
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, char => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            })[char]);
+        }
+
+        function renderMeetingResults(result, rawTranscript = '') {
+            currentMeetingResultJson = result;
+            if (rawTranscript) currentMeetingRawTranscript = rawTranscript;
+
+            const resContainer = document.getElementById('meeting-results');
+            resContainer.classList.remove('hidden');
+            resContainer.classList.add('result-flash-glow');
+            setTimeout(() => resContainer.classList.remove('result-flash-glow'), 2600);
+
+            document.getElementById('m-res-title').innerText = result.title || 'Meeting Minutes';
+            document.getElementById('m-res-summary').innerText = result.summary || '';
+            renderMeetingKeyPoints(result);
+
+            // Calculate Transformation Diff Metrics
+            const rawWords = (rawTranscript && rawTranscript.trim()) 
+                ? rawTranscript.trim().split(/\s+/).length 
+                : Math.max(1400, (result.summary || '').split(/\s+/).length * 8);
+                
+            const summaryWords = (result.summary || '').trim().split(/\s+/).length + 
+                (result.decisions || []).join(' ').split(/\s+/).length;
+                
+            const savedPct = Math.round((1 - summaryWords / Math.max(1, rawWords)) * 100);
+
+            const rawWordsEl = document.getElementById('m-diff-raw-words');
+            const condWordsEl = document.getElementById('m-diff-condensed-words');
+            const compEl = document.getElementById('m-diff-compression');
+            const actionsCountEl = document.getElementById('m-diff-actions-count');
+
+            if (rawWordsEl) rawWordsEl.innerText = rawWords.toLocaleString() + ' words';
+            if (condWordsEl) condWordsEl.innerText = summaryWords.toLocaleString() + ' words';
+            if (compEl) compEl.innerText = rawTranscript.trim() && savedPct > 0 ? `${savedPct}% fewer words` : '';
+            if (actionsCountEl) actionsCountEl.innerText = (result.action_items || []).length + ' deliverables';
+
+            // Populate Decisions
+            const decList = document.getElementById('m-res-decisions');
+            decList.innerHTML = (result.decisions || []).map(d => `<li>${escapeHtml(d)}</li>`).join('') || '<li>No explicit decisions logged.</li>';
+
+            // Populate Actions
+            const actList = document.getElementById('m-res-actions');
+            actList.innerHTML = (result.action_items || []).map(a => `
+                <div class="p-3 bg-white rounded-lg border border-slate-200 flex justify-between items-start gap-2 shadow-sm">
+                    <div>
+                        <div class="font-bold text-slate-800 text-xs">${escapeHtml(a.task)}</div>
+                        <div class="text-[11px] font-mono text-slate-500 mt-1 flex items-center gap-2">
+                            <span>👤 ${escapeHtml(a.owner || 'Unassigned')}</span>
+                            <span>&bull;</span>
+                            <span>📅 ${escapeHtml(a.deadline || 'N/A')}</span>
+                        </div>
+                    </div>
+                    ${a.priority ? `<span class="px-2 py-0.5 rounded text-[9px] font-mono font-bold uppercase bg-rose-50 text-rose-700 border border-rose-200">${escapeHtml(a.priority)}</span>` : ''}
+                </div>
+            `).join('') || '<p class="text-slate-400">No action items found.</p>';
+
+            // Populate Topic Breakdown
+            const notesList = document.getElementById('m-res-notes');
+            notesList.innerHTML = (result.notes || []).map(n => `
+                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 shadow-sm space-y-1.5">
+                    <h5 class="font-bold text-xs text-slate-900">${escapeHtml(n.heading)}</h5>
+                    <ul class="list-disc pl-4 text-xs text-slate-600 space-y-1">${n.points.map(p => `<li>${escapeHtml(p)}</li>`).join('')}</ul>
+                </div>
+            `).join('') || '<p class="text-slate-400">No topic notes recorded.</p>';
+
+            if (result.open_questions && result.open_questions.length) {
+                notesList.innerHTML += `<div class="p-3 border border-line rounded-tight">
+                    <h5 class="font-semibold text-xs">Open questions</h5>
+                    <ul class="list-disc pl-4 text-xs">${result.open_questions.map(question => `<li>${escapeHtml(question)}</li>`).join('')}</ul>
+                </div>`;
+            }
+
+            // Populate Side-by-Side Diff Pane
+            const diffRawText = document.getElementById('m-diff-raw-text');
+            const diffSummaryText = document.getElementById('m-diff-summary-text');
+            const diffRawLen = document.getElementById('m-diff-raw-length');
+            const diffCondLen = document.getElementById('m-diff-condensed-length');
+
+            if (diffRawText) diffRawText.innerText = rawTranscript || '(Raw verbatim audio transcript processed locally via Whisper FP16)';
+            if (diffRawLen) diffRawLen.innerText = `${rawWords.toLocaleString()} words`;
+            if (diffCondLen) diffCondLen.innerText = `${summaryWords.toLocaleString()} words`;
+
+            if (diffSummaryText) {
+                diffSummaryText.innerHTML = `
+                    <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-200 text-xs text-emerald-950 font-medium">
+                        <strong>Executive Summary:</strong> ${escapeHtml(result.summary || 'Summary unavailable.')}
+                    </div>
+                    <div class="space-y-1.5 pt-2">
+                        <div class="text-[11px] font-mono font-bold text-slate-700 uppercase">Key Decisions:</div>
+                        <ul class="list-disc pl-4 text-xs text-slate-700 space-y-1">
+                            ${(result.decisions || []).map(d => `<li>${escapeHtml(d)}</li>`).join('') || '<li>None logged.</li>'}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // Populate Full Raw Transcript Pane
+            const fullRawEl = document.getElementById('m-full-raw-transcript');
+            if (fullRawEl) renderTranscriptRows(fullRawEl, rawTranscript, result.transcript_segments);
+
+            // Reset to executive briefing tab by default
+            switchMeetingResultTab('exec');
+
+            // Auto-scroll directly to results so user clearly sees the output
+            setTimeout(() => {
+                resContainer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        // ----------------- PDF & DOCS AGENT -----------------
+        const docFile = document.getElementById('doc-file');
+        const docDrop = document.getElementById('doc-dropzone');
+        const docDropPreview = document.getElementById('doc-drop-preview');
+
+        docFile.addEventListener('change', () => {
+            if (docDropPreview) docDropPreview.classList.add('hidden');
+            if (docFile.files[0]) {
+                const badge = document.getElementById('doc-file-name');
+                badge.innerText = `Selected: ${docFile.files[0].name} (${(docFile.files[0].size/1024).toFixed(1)} KB)`;
+                badge.classList.remove('hidden');
+            }
+        });
+
+        docDrop.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            docDrop.classList.add('drag-over');
+            const draggedFile = e.dataTransfer?.files?.[0];
+            if (docDropPreview) {
+                docDropPreview.innerText = draggedFile
+                    ? `Drop to attach: ${draggedFile.name} (${(draggedFile.size / 1024).toFixed(1)} KB)`
+                    : 'Release to attach PDF or text file';
+                docDropPreview.classList.remove('hidden');
+            }
+        });
+
+        docDrop.addEventListener('dragleave', () => {
+            docDrop.classList.remove('drag-over');
+            if (docDropPreview) docDropPreview.classList.add('hidden');
+        });
+
+        docDrop.addEventListener('drop', (e) => {
+            e.preventDefault();
+            docDrop.classList.remove('drag-over');
+            if (docDropPreview) docDropPreview.classList.add('hidden');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                docFile.files = e.dataTransfer.files;
+                docFile.dispatchEvent(new Event('change'));
+                showToast(`Attached ${e.dataTransfer.files[0].name}`, 'info');
+            }
+        });
+
+        function loadSampleDocText() {
+            document.getElementById('doc-text-input').value = 
+                "Operating System CPU Scheduling Lecture Notes. Chapter 3: Preemptive vs Non-Preemptive Algorithms. " +
+                "Turnaround Time is the total elapsed time from process submission to its completion. " +
+                "Waiting Time is the total time a process spends waiting in the ready queue. " +
+                "Non-preemptive First-Come First-Served causes the Convoy Effect if a CPU-heavy process precedes short processes. " +
+                "Preemptive Round Robin avoids starvation by assigning a fixed time quantum. Homework: Solve Chapter 5 exercises by Wednesday.";
+            document.getElementById('doc-text-input').dispatchEvent(new Event('input'));
+            showToast('Loaded sample lecture text', 'info');
+        }
+
+        async function analyzeDocContent() {
+            const file = docFile.files[0];
+            const text = document.getElementById('doc-text-input').value.trim();
+
+            if (!file && !text) {
+                showToast('Please upload a document file or paste text.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('doc-analyze-btn');
+            const statusDisplay = document.getElementById('doc-status-display');
+            const statusText = document.getElementById('doc-status-text');
+            const etaEl = document.getElementById('doc-eta');
+            const cardContainer = document.getElementById('doc-card-container');
+
+            btn.disabled = true;
+            statusDisplay.classList.remove('hidden');
+            statusText.innerText = "Reading your document…";
+
+            if (cardContainer) cardContainer.classList.add('scanning-active');
+
+            const formData = new FormData();
+            if (file) {
+                formData.append('file', file);
+            } else {
+                formData.append('text', text);
+            }
+            formData.append('mode', 'class');
+
+            try {
+                const res = await fetch(`${API_URL}/jobs`, {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Failed to create document job.");
+
+                pollDocJob(data.job_id, file, text, etaEl);
+
+            } catch (err) {
+                showToast(err.message, 'error');
+                btn.disabled = false;
+                statusDisplay.classList.add('hidden');
+                if (etaEl) etaEl.innerText = '';
+                if (cardContainer) cardContainer.classList.remove('scanning-active');
+            }
+        }
+
+        function pollDocJob(jobId, file, text, etaEl = document.getElementById('doc-eta')) {
+            const statusText = document.getElementById('doc-status-text');
+            const cardContainer = document.getElementById('doc-card-container');
+            const etaTimer = startEtaCounter(etaEl, file, text);
+
+            subscribeJobUpdates(jobId, (data, stop) => {
+                statusText.innerText = data.progress || 'Processing...';
+
+                if (data.status === 'done') {
+                    stop();
+                    clearInterval(etaTimer);
+                    if (etaEl) etaEl.innerText = '';
+                    document.getElementById('doc-status-display').classList.add('hidden');
+                    document.getElementById('doc-analyze-btn').disabled = false;
+                    if (cardContainer) cardContainer.classList.remove('scanning-active');
+                    const draftChanged = file ? file !== docFile.files[0]
+                        : docFile.files[0] || text !== document.getElementById('doc-text-input').value.trim();
+                    if (draftChanged && typeof resetReaderSource === 'function') resetReaderSource();
+                    currentNoteIds.docs = jobId;
+                    currentLoadedDocText = data.transcript || '';
+                    if (typeof setSourceText === 'function') setSourceText(currentLoadedDocText, file?.name || 'Pasted material');
+                    renderDocResults(data.result);
+                    loadRecentWork();
+                    showToast('Document notes created', 'success');
+                } else if (data.status === 'failed') {
+                    stop();
+                    clearInterval(etaTimer);
+                    if (etaEl) etaEl.innerText = '';
+                    document.getElementById('doc-analyze-btn').disabled = false;
+                    if (cardContainer) cardContainer.classList.remove('scanning-active');
+                    statusText.innerText = `Failed: ${data.error}`;
+                    showToast(data.error || 'Document processing failed', 'error');
+                }
+            }, (e) => {
+                clearInterval(etaTimer);
+                if (etaEl) etaEl.innerText = '';
+                document.getElementById('doc-analyze-btn').disabled = false;
+                statusText.innerText = `Connection error: ${e.message}`;
+                if (cardContainer) cardContainer.classList.remove('scanning-active');
+                showToast(e.message || 'Connection error', 'error');
+            });
+        }
+
+        function renderDocResults(result) {
+            if (typeof updateStudyMaterials === 'function') updateStudyMaterials(result);
+            if (typeof resetStudyQuiz === 'function') resetStudyQuiz();
+            document.getElementById('doc-results').classList.remove('hidden');
+            document.getElementById('d-res-title').innerText = result.title || 'Document Insights';
+            document.getElementById('d-res-summary').innerText = result.summary || '';
+
+            const termsContainer = document.getElementById('d-res-terms');
+            termsContainer.innerHTML = (result.key_terms || []).map(t => `
+                <div class="p-2.5 bg-surface rounded-tight border border-line shadow-sm">
+                    <span class="font-semibold text-accent text-xs font-mono">${escapeHtml(t.term)}</span>: 
+                    <span class="text-xs text-ink-muted">${escapeHtml(t.definition)}</span>
+                </div>
+            `).join('') || '<p class="text-ink-faint">No specific key terms identified.</p>';
+
+            const questionsContainer = document.getElementById('d-res-questions');
+            questionsContainer.innerHTML = (result.revision_questions || []).map(q => `<li>${escapeHtml(q)}</li>`).join('') || '<li>No revision questions created.</li>';
+        }
+
+        async function askDocQuestion() {
+            const question = document.getElementById('doc-qa-question').value.trim();
+            if (!question) {
+                showToast('Please enter a question to ask.', 'warning');
+                return;
+            }
+
+            if (document.getElementById('doc-answer-style').value === 'quiz' || /\b(quiz|mcq|test me|practice questions)\b/i.test(question)) {
+                document.getElementById('quiz-topic').value = question;
+                await generateDocumentQuiz();
+                return;
+            }
+            const docText = currentLoadedDocText || document.getElementById('doc-text-input').value.trim();
+            if (!docText) {
+                showToast('No document text is loaded. Summarize a document or paste text first.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('doc-qa-btn');
+            const answerBox = document.getElementById('doc-qa-answer-box');
+
+            btn.disabled = true;
+            btn.innerHTML = '<span>Thinking...</span>';
+            answerBox.classList.remove('hidden');
+            answerBox.innerText = 'Searching document context and generating answer...';
+
+            try {
+                const res = await fetch(`${API_URL}/docs/qa`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        document_text: docText,
+                        question: question
+                    })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || "Failed to generate answer.");
+
+                answerBox.innerText = data.answer;
+            } catch (e) {
+                answerBox.innerText = `Error: ${e.message}`;
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Ask AI</span> <svg class="w-3.5 h-3.5 inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+            }
+        }
+
+        // ----------------- WRITING LAB (Formerly ZeroGPT Suite) -----------------
+        function setZeroGptTool(tool) {
+            activeZgTool = tool;
+            ['paraphrase', 'detect', 'humanize', 'grammar', 'translate', 'summarize'].forEach(t => {
+                const btn = document.getElementById(`zg-nav-${t}`);
+                if (btn) btn.className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium text-ink-muted hover:text-ink hover:bg-surface-muted transition text-left';
+            });
+            document.getElementById(`zg-nav-${tool}`).className = 'w-full flex items-center gap-2.5 px-3 py-2 rounded-tight text-xs font-medium zg-tab-active transition text-left';
+
+            const headline = document.getElementById('zg-headline');
+            const subhead = document.getElementById('zg-subheadline');
+            const btnText = document.getElementById('zg-btn-text');
+            const toneWrapper = document.getElementById('zg-tone-wrapper');
+            const langWrapper = document.getElementById('zg-lang-wrapper');
+
+            toneWrapper.classList.add('hidden');
+            langWrapper.classList.add('hidden');
+
+            if (tool === 'paraphrase') {
+                headline.innerText = 'Paraphrase any text instantly with high accuracy and maintain the original context';
+                subhead.innerText = "Writing Lab's AI-powered Paraphraser helps rewrite, edit, and reformulate the tone of your text.";
+                btnText.innerText = 'Paraphrase Text';
+                toneWrapper.classList.remove('hidden');
+            } else if (tool === 'detect') {
+                headline.innerText = 'Accurate AI & ChatGPT Detector for essays, notes, and research';
+                subhead.innerText = 'Writing Lab evaluates burstiness and perplexity to detect AI-generated vs human-written text.';
+                btnText.innerText = 'Detect AI Content';
+            } else if (tool === 'humanize') {
+                headline.innerText = 'Transform robotic AI text into natural, authentic human writing';
+                subhead.innerText = 'Bypass synthetic markers naturally with varied sentence cadences and organic phrasing.';
+                btnText.innerText = 'Humanize Text';
+            } else if (tool === 'grammar') {
+                headline.innerText = 'Comprehensive AI Grammar, Punctuation & Style Checker';
+                subhead.innerText = 'Fix spelling mistakes, typos, and improve sentence clarity with one click.';
+                btnText.innerText = 'Check Grammar';
+            } else if (tool === 'translate') {
+                headline.innerText = 'Context-Aware Multilingual AI Translator';
+                subhead.innerText = 'Translate transcripts, lecture notes, and essays across 8+ international languages.';
+                btnText.innerText = 'Translate Text';
+                langWrapper.classList.remove('hidden');
+            } else if (tool === 'summarize') {
+                headline.innerText = 'Condense long articles and transcripts into concise notes';
+                subhead.innerText = 'Extract key bullet points and executive highlights instantly.';
+                btnText.innerText = 'Summarize Text';
+            }
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('zg-text-input').value.trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            document.getElementById('zg-word-count').innerText = `${words} Words`;
+        }
+
+        function loadZeroGptSample() {
+            document.getElementById('zg-text-input').value = 
+                "In today's fast-paced corporate environment, effective cross-functional collaboration is paramount to delivering sustainable value. " +
+                "Organizations must prioritize clear documentation and transparent feedback loops to optimize team alignment.";
+            updateWordCount();
+        }
+
+        async function executeZeroGptAction() {
+            const text = document.getElementById('zg-text-input').value.trim();
+            if (!text) {
+                showToast('Please enter or paste text first.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('zg-action-btn');
+            const originalText = document.getElementById('zg-btn-text').innerText;
+            document.getElementById('zg-btn-text').innerText = 'Analyzing...';
+            btn.disabled = true;
+
+            const resultsCard = document.getElementById('zg-results-card');
+            const outputContent = document.getElementById('zg-output-content');
+            const aiGauge = document.getElementById('zg-ai-gauge-container');
+            const extraMeta = document.getElementById('zg-extra-meta');
+
+            aiGauge.classList.add('hidden');
+            extraMeta.classList.add('hidden');
+
+            try {
+                let endpoint = '';
+                let payload = { text };
+
+                if (activeZgTool === 'paraphrase') {
+                    endpoint = `${API_URL}/writing/paraphrase`;
+                    payload.tone = document.getElementById('zg-tone-select').value;
+                    payload.thinking = document.getElementById('zg-thinking-toggle').checked;
+                } else if (activeZgTool === 'detect') {
+                    endpoint = `${API_URL}/writing/detect`;
+                } else if (activeZgTool === 'humanize') {
+                    endpoint = `${API_URL}/writing/humanize`;
+                } else if (activeZgTool === 'grammar') {
+                    endpoint = `${API_URL}/writing/grammar`;
+                } else if (activeZgTool === 'translate') {
+                    endpoint = `${API_URL}/writing/translate`;
+                    payload.target_language = document.getElementById('zg-target-lang').value;
+                } else if (activeZgTool === 'summarize') {
+                    endpoint = `${API_URL}/writing/paraphrase`;
+                    payload.tone = 'Shorten';
+                }
+
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Server error');
+
+                resultsCard.classList.remove('hidden');
+
+                if (activeZgTool === 'detect') {
+                    aiGauge.classList.remove('hidden');
+                    document.getElementById('zg-score-badge').innerText = `${data.ai_percentage}% AI`;
+                    document.getElementById('zg-score-badge').className = `font-bold font-mono ${data.ai_percentage > 50 ? 'text-accent' : 'text-emerald-600'}`;
+                    document.getElementById('zg-bar-human').style.width = `${data.human_percentage}%`;
+                    document.getElementById('zg-bar-ai').style.width = `${data.ai_percentage}%`;
+                    document.getElementById('zg-human-label').innerText = `Human: ${data.human_percentage}%`;
+                    document.getElementById('zg-ai-label').innerText = `AI: ${data.ai_percentage}%`;
+                    document.getElementById('zg-verdict-text').innerText = `${data.verdict} (${data.confidence} Confidence)`;
+                    document.getElementById('zg-analysis-text').innerText = data.analysis;
+                    outputContent.innerHTML = `<strong>Analyzed Text:</strong>\n\n${escapeHtml(text)}\n\n` + 
+                        (data.flagged_sentences && data.flagged_sentences.length ? 
+                        `<strong>Flagged Synthetically Phrased Segments:</strong>\n&bull; ` + data.flagged_sentences.map(escapeHtml).join('\n&bull; ') : 'No heavy synthetic markers detected.');
+                } else if (activeZgTool === 'grammar') {
+                    outputContent.innerText = data.corrected_text;
+                    if (data.corrections && data.corrections.length) {
+                        extraMeta.classList.remove('hidden');
+                        extraMeta.innerHTML = `<div class="font-semibold mb-1">Found ${escapeHtml(data.total_issues_found)} improvements:</div>` +
+                            data.corrections.map(c => `&bull; <s>${escapeHtml(c.original)}</s> &rarr; <b>${escapeHtml(c.correction)}</b> (${escapeHtml(c.explanation)})`).join('<br>');
+                    }
+                } else if (activeZgTool === 'humanize') {
+                    outputContent.innerText = data.humanized_text;
+                    extraMeta.classList.remove('hidden');
+                    extraMeta.innerHTML = `<b>Human Score: ${escapeHtml(data.estimated_human_score)}%</b> &bull; Techniques: ${data.techniques_used ? data.techniques_used.map(escapeHtml).join(', ') : 'Burstiness adjustment'}`;
+                } else if (activeZgTool === 'translate') {
+                    outputContent.innerText = data.translated_text;
+                } else {
+                    outputContent.innerText = data.paraphrased_text;
+                    if (data.improvements && data.improvements.length) {
+                        extraMeta.classList.remove('hidden');
+                        extraMeta.innerHTML = `<b>Improvements:</b> ${data.improvements.map(escapeHtml).join(' &bull; ')}`;
+                    }
+                }
+
+                resultsCard.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (err) {
+                showToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                document.getElementById('zg-btn-text').innerText = originalText;
+            }
+        }
+
+        function copyZeroGptResult() {
+            const out = document.getElementById('zg-output-content').innerText;
+            navigator.clipboard.writeText(out).then(() => {
+                showToast('Copied result to clipboard', 'success');
+            }).catch(() => showToast('Copy unavailable', 'error'));
+        }
+
+        function sendResultToDocs() {
+            const out = document.getElementById('zg-output-content').innerText;
+            document.getElementById('doc-text-input').value = out;
+            document.getElementById('doc-text-input').dispatchEvent(new Event('input'));
+            switchView('docs');
+            showToast('Transferred text into PDF & Docs workspace', 'info');
+        }
+
+        function downloadMeetingTxt() {
+            const title = document.getElementById('m-res-title').innerText || 'meeting_notes';
+            const sum = document.getElementById('m-res-summary').innerText;
+            const content = `${title}\n\nEXECUTIVE SUMMARY:\n${sum}`;
+            const blob = new Blob([content], { type: 'text/plain' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `${title.toLowerCase().replace(/\s+/g, '_')}.txt`;
+            a.click();
+        }
+
+        // ----------------- SQLITE HISTORY, TAGS, EDITING & EXPORTS -----------------
+        const currentNoteIds = { meetings: null, docs: null };
+        let currentMeetingTags = [];
+        let activeTagFilter = 'all';
+        let allLibraryNotes = [];
+        let renderedLibraryLimit = 50;
+        let isEditingMeeting = false;
+        let searchDebounceTimer = null;
+
+        function renderMeetingTags(tags = []) {
+            currentMeetingTags = Array.isArray(tags) ? [...tags] : [];
+            const container = document.getElementById('meeting-tags-list');
+            if (!container) return;
+            container.innerHTML = currentMeetingTags.map(tag => `
+                <span class="tag-pill">${escapeHtml(tag)} <button type="button" onclick="removeTagFromCurrentNote('${escapeHtml(tag)}')" aria-label="Remove tag ${escapeHtml(tag)}" style="min-height:auto;border:0;background:transparent;color:inherit;font-weight:700;padding:0 2px;">&times;</button></span>
+            `).join('');
+        }
+
+        async function saveTagsForCurrentNote(tags) {
+            const noteId = currentNoteIds.meetings;
+            if (!noteId) return;
+            try {
+                const res = await fetch(`${API_URL}/history/${noteId}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ tags })
+                });
+                if (!res.ok) throw new Error('Could not save tags');
+                renderMeetingTags(tags);
+                loadRecentWork();
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        }
+
+        function addTagToCurrentNote() {
+            const input = document.getElementById('meeting-tag-input');
+            if (!input) return;
+            const raw = input.value.trim().toLowerCase();
+            if (!raw) return;
+            if (currentMeetingTags.length >= 3) {
+                showToast('You can assign up to 3 tags per session.', 'warning');
+                return;
+            }
+            if (!currentMeetingTags.includes(raw)) {
+                saveTagsForCurrentNote([...currentMeetingTags, raw]);
+            }
+            input.value = '';
+        }
+
+        function removeTagFromCurrentNote(tag) {
+            saveTagsForCurrentNote(currentMeetingTags.filter(t => t !== tag));
+        }
+
+        function copyMeetingSection(section, btn) {
+            if (!currentMeetingResultJson) return;
+            let text = '';
+            if (section === 'summary') {
+                text = document.getElementById('m-res-summary')?.innerText || '';
+            } else if (section === 'decisions') {
+                text = (currentMeetingResultJson.decisions || []).map(d => `• ${d}`).join('\n');
+            } else if (section === 'actions') {
+                text = (currentMeetingResultJson.action_items || [])
+                    .map(a => `• ${a.task} (Owner: ${a.owner || 'Unassigned'}, Due: ${a.deadline || 'N/A'})`).join('\n');
+            }
+            if (!text.trim()) {
+                showToast('Nothing to copy in this section', 'warning');
+                return;
+            }
+            navigator.clipboard.writeText(text).then(() => {
+                if (btn) {
+                    const prev = btn.textContent;
+                    btn.textContent = 'Copied!';
+                    setTimeout(() => { btn.textContent = prev; }, 1600);
+                }
+                showToast('Copied to clipboard', 'success');
+            }).catch(() => showToast('Copy unavailable', 'error'));
+        }
+
+        function copyMeetingAsMarkdown(btn) {
+            if (!currentMeetingResultJson) {
+                showToast('Generate or open meeting notes first.', 'warning');
+                return;
+            }
+            const r = currentMeetingResultJson;
+            const lines = [`# ${r.title || 'Meeting Minutes'}`, '', '## Executive Summary', r.summary || '', ''];
+            if ((r.decisions || []).length) {
+                lines.push('## Key Decisions', ...r.decisions.map(d => `- ${d}`), '');
+            }
+            if ((r.action_items || []).length) {
+                lines.push('## Action Items', ...r.action_items.map(a => `- [ ] **${a.task}** (Owner: ${a.owner || 'Unassigned'} | Due: ${a.deadline || 'N/A'})`), '');
+            }
+            for (const sec of r.notes || []) {
+                lines.push(`### ${sec.heading}`, ...(sec.points || []).map(p => `- ${p}`), '');
+            }
+            navigator.clipboard.writeText(lines.join('\n')).then(() => {
+                if (btn) {
+                    const prev = btn.textContent;
+                    btn.textContent = 'Copied MD!';
+                    setTimeout(() => { btn.textContent = prev; }, 1600);
+                }
+                showToast('Markdown copied to clipboard', 'success');
+            }).catch(() => showToast('Copy unavailable', 'error'));
+        }
+
+        async function toggleMeetingEdit() {
+            const titleEl = document.getElementById('m-res-title');
+            const sumEl = document.getElementById('m-res-summary');
+            const decEl = document.getElementById('m-res-decisions');
+            const btn = document.getElementById('m-edit-toggle-btn');
+            if (!titleEl || !sumEl || !btn) return;
+
+            if (!isEditingMeeting) {
+                isEditingMeeting = true;
+                [titleEl, sumEl, decEl].forEach(el => {
+                    if (el) {
+                        el.setAttribute('contenteditable', 'true');
+                        el.classList.add('editable-active');
+                    }
+                });
+                btn.textContent = 'Save Changes';
+                btn.classList.add('bg-accent', 'text-white');
+                titleEl.focus();
+                showToast('Inline editing enabled — click Save Changes when done.', 'info');
+                return;
+            }
+
+            isEditingMeeting = false;
+            [titleEl, sumEl, decEl].forEach(el => {
+                if (el) {
+                    el.removeAttribute('contenteditable');
+                    el.classList.remove('editable-active');
+                }
+            });
+            btn.textContent = 'Edit Notes';
+            btn.classList.remove('bg-accent', 'text-white');
+
+            const newTitle = titleEl.innerText.trim() || 'Meeting Minutes';
+            const newSummary = sumEl.innerText.trim();
+            const newDecisions = Array.from(decEl?.querySelectorAll('li') || [])
+                .map(li => li.innerText.trim())
+                .filter(d => d && d !== 'No explicit decisions logged.');
+
+            if (currentMeetingResultJson) {
+                currentMeetingResultJson.title = newTitle;
+                currentMeetingResultJson.summary = newSummary;
+                currentMeetingResultJson.decisions = newDecisions;
+            }
+
+            if (currentNoteIds.meetings) {
+                try {
+                    const res = await fetch(`${API_URL}/history/${currentNoteIds.meetings}`, {
+                        method: 'PATCH',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            title: newTitle,
+                            result: { title: newTitle, summary: newSummary, decisions: newDecisions }
+                        })
+                    });
+                    if (!res.ok) throw new Error('Failed to save changes');
+                    showToast('Changes saved to library', 'success');
+                    loadRecentWork();
+                } catch (err) {
+                    showToast(err.message, 'error');
+                }
+            }
+        }
+
+        function setTagFilter(tag) {
+            activeTagFilter = (activeTagFilter === tag) ? 'all' : tag;
+            renderTagFilterBar();
+            renderLibraryRows();
+        }
+
+        function renderTagFilterBar() {
+            const bar = document.getElementById('library-tag-bar');
+            if (!bar) return;
+            const tags = Array.from(new Set(allLibraryNotes.flatMap(n => n.tags || []))).sort();
+            if (!tags.length) {
+                bar.classList.add('hidden');
+                bar.innerHTML = '';
+                return;
+            }
+            bar.classList.remove('hidden');
+            bar.innerHTML = `<span class="text-[11px] font-mono text-ink-faint mr-1">Tags:</span>` +
+                `<button type="button" class="tag-pill ${activeTagFilter === 'all' ? 'is-active' : ''}" onclick="setTagFilter('all')">All</button>` +
+                tags.map(t => `<button type="button" class="tag-pill ${activeTagFilter === t ? 'is-active' : ''}" onclick="setTagFilter('${escapeHtml(t)}')">#${escapeHtml(t)}</button>`).join('');
+        }
+
+        function renderLibraryRows() {
+            const tbody = document.getElementById('recent-work-tbody');
+            if (!tbody) return;
+            const query = (document.getElementById('library-search')?.value || '').trim().toLocaleLowerCase();
+
+            const filtered = allLibraryNotes.filter(n => {
+                if (libraryFilter !== 'all' && n.mode !== libraryFilter) return false;
+                if (activeTagFilter !== 'all' && !(n.tags || []).includes(activeTagFilter)) return false;
+                if (!query) return true;
+                const dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+                const typeLabel = n.mode === 'class' ? 'pdf document study class' : 'meeting video';
+                const haystack = `${n.title || ''} ${typeLabel} ${dateStr} ${(n.tags || []).join(' ')} ${n.summary_snippet || ''}`.toLocaleLowerCase();
+                return haystack.includes(query);
+            });
+
+            document.getElementById('library-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'session' : 'sessions'}`;
+
+            if (!allLibraryNotes.length) {
+                tbody.innerHTML = `<tr><td colspan="5"><div class="library-empty-state"><img src="/assets/library-desk.png" alt="" class="library-empty-art"><p>Your library starts here. Create notes from a recording or document and they’ll appear in this space.</p></div></td></tr>`;
+                return;
+            }
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-ink-faint font-mono">No matching sessions found.</td></tr>`;
+                return;
+            }
+
+            const visible = filtered.slice(0, renderedLibraryLimit);
+            let html = visible.map(n => {
+                const dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recent';
+                const typeLabel = n.mode === 'class' ? 'PDF & Document' : 'Meeting & Video';
+                const tagChips = (n.tags || []).map(t => `<span class="tag-pill" style="padding:1px 7px;font-size:10px;">#${escapeHtml(t)}</span>`).join('');
+
+                return `
+                    <tr data-mode="${escapeHtml(n.mode)}" class="hover:bg-surface-muted transition font-mono">
+                        <td class="py-2.5 px-3 font-semibold text-ink">
+                            <div class="flex flex-wrap items-center gap-2 cursor-pointer" onclick="viewHistoricalNote('${escapeHtml(n.id)}')">
+                                <span class="hover:text-accent">${escapeHtml(n.title || 'Untitled Note')}</span>
+                                ${tagChips}
+                            </div>
+                        </td>
+                        <td class="py-2.5 px-3 text-ink-muted">${typeLabel}</td>
+                        <td class="py-2.5 px-3 text-ink-faint">${dateStr}</td>
+                        <td class="py-2.5 px-3">
+                            <span class="px-2 py-0.5 rounded-tight text-[9px] font-mono font-bold bg-accent-tint text-accent">Saved</span>
+                        </td>
+                        <td class="py-2.5 px-3 text-right space-x-2">
+                            <button onclick="viewHistoricalNote('${escapeHtml(n.id)}')" title="View Note" class="text-ink-muted hover:text-accent font-medium">View</button>
+                            <a href="${API_URL}/export/${escapeHtml(n.id)}?format=pdf" title="Download PDF" class="text-ink-muted hover:text-accent font-medium">PDF</a>
+                            <a href="${API_URL}/export/${escapeHtml(n.id)}?format=md" title="Download Markdown" class="text-ink-muted hover:text-accent font-medium">MD</a>
+                            <button onclick="deleteHistoricalNote('${escapeHtml(n.id)}')" title="Delete Note" class="text-ink-faint hover:text-accent font-medium">Delete</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            if (filtered.length > visible.length) {
+                html += `<tr id="library-load-more-row"><td colspan="5" class="text-center py-3"><button type="button" class="quiet-button" onclick="renderedLibraryLimit += 50; renderLibraryRows();">Load more (${filtered.length - visible.length} remaining)</button></td></tr>`;
+            }
+            tbody.innerHTML = html;
+
+            const sentinel = document.getElementById('library-load-more-row');
+            if (sentinel && 'IntersectionObserver' in window) {
+                const io = new IntersectionObserver((entries) => {
+                    if (entries.some(e => e.isIntersecting)) {
+                        io.disconnect();
+                        renderedLibraryLimit += 50;
+                        renderLibraryRows();
+                    }
+                }, { rootMargin: '120px' });
+                io.observe(sentinel);
+            }
+        }
+
+        async function loadRecentWork() {
+            try {
+                const res = await fetch(`${API_URL}/history`);
+                if (!res.ok) return;
+                allLibraryNotes = await res.json();
+                renderedLibraryLimit = 50;
+                renderTagFilterBar();
+                renderLibraryRows();
+            } catch (e) {
+                console.error("Failed to load history:", e);
+            }
+        }
+
+        function toggleNavigation() {
+            const opened = document.body.classList.toggle('navigation-open');
+            document.getElementById('mobile-menu').setAttribute('aria-expanded', String(opened));
+        }
+
+        let libraryFilter = 'all';
+        function setLibraryFilter(type, button) {
+            libraryFilter = type;
+            document.querySelectorAll('.library-filter').forEach(item => {
+                item.classList.toggle('is-active', item === button);
+                item.setAttribute('aria-pressed', String(item === button));
+            });
+            renderLibraryRows();
+        }
+
+        function debouncedFilterNotes(value) {
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(() => filterSavedNotes(value), 250);
+        }
+
+        function filterSavedNotes(value) {
+            if (value) switchView('workspace');
+            renderedLibraryLimit = 50;
+            renderLibraryRows();
+        }
+
+        async function viewHistoricalNote(noteId) {
+            try {
+                const res = await fetch(`${API_URL}/history/${noteId}`);
+                if (!res.ok) throw new Error("Note not found");
+                const data = await res.json();
+                if (data.mode === 'class') {
+                    currentNoteIds.docs = noteId;
+                    switchView('docs');
+                    if (typeof resetReaderSource === 'function') resetReaderSource();
+                    document.getElementById('doc-file').value = '';
+                    document.getElementById('doc-file-name').classList.add('hidden');
+                    document.getElementById('doc-text-input').value = '';
+                    currentLoadedDocText = data.transcript || '';
+                    renderDocResults(data.result);
+                } else {
+                    currentNoteIds.meetings = noteId;
+                    switchView('meetings');
+                    if (typeof clearLocalMedia === 'function') clearLocalMedia();
+                    renderMeetingResults(data.result, data.transcript || '');
+                    renderMeetingTags(data.tags || []);
+                    if (typeof meetingBookmarks !== 'undefined') {
+                        meetingBookmarks = Array.isArray(data.result?.bookmarks) ? [...data.result.bookmarks] : [];
+                        if (typeof renderBookmarksPanel === 'function') renderBookmarksPanel();
+                    }
+                }
+            } catch (e) {
+                showToast("Error loading note: " + e.message, 'error');
+            }
+        }
+
+        async function deleteHistoricalNote(noteId) {
+            if (!window.confirm("Are you sure you want to delete this note from your library?")) return;
+            try {
+                const res = await fetch(`${API_URL}/history/${noteId}`, { method: 'DELETE' });
+                if (res.ok) {
+                    loadRecentWork();
+                    showToast('Session removed from library', 'info');
+                }
+            } catch (e) {
+                showToast("Failed to delete note: " + e.message, 'error');
+            }
+        }
+
+        function downloadCurrentNote(format) {
+            const view = document.getElementById('view-docs').classList.contains('hidden') ? 'meetings' : 'docs';
+            const currentNoteId = currentNoteIds[view];
+            if (!currentNoteId) {
+                showToast("Please select or generate a note first.", 'warning');
+                return;
+            }
+            window.location.href = `${API_URL}/export/${currentNoteId}?format=${format}`;
+            showToast(`Exporting ${format.toUpperCase()}…`, 'success');
+        }
+
+        function syncThemeButton() {
+            const isDark = document.documentElement.dataset.theme === 'dark';
+            const icon = document.getElementById('theme-toggle-icon');
+            const label = document.getElementById('theme-toggle-label');
+            if (icon) icon.textContent = isDark ? '☀' : '☾';
+            if (label) label.textContent = isDark ? 'Light mode' : 'Dark mode';
+        }
+
+        function toggleTheme() {
+            const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.dataset.theme = next;
+            try { localStorage.setItem('notes-agent-theme', next); } catch (e) {}
+            syncThemeButton();
+            showToast(`Switched to ${next} mode`, 'info');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function openShortcutsModal() {
+            const modal = document.getElementById('shortcuts-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        async function openSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            const body = document.getElementById('settings-health-body');
+            if (modal) modal.classList.remove('hidden');
+            if (!body) return;
+            body.innerHTML = 'Checking system diagnostics…';
+            try {
+                const res = await fetch(`${API_URL}/health`);
+                const info = await res.json();
+                body.innerHTML = `
+                    <div class="flex justify-between py-1 border-b border-line"><span>SQLite Database</span><strong class="text-ink">${escapeHtml(info.sqlite || 'ok')}</strong></div>
+                    <div class="flex justify-between py-1 border-b border-line"><span>Gemini API Key</span><strong class="text-ink">${info.gemini_configured ? 'Configured' : 'Missing in .env'}</strong></div>
+                    <div class="flex justify-between py-1 border-b border-line"><span>Gemini Model</span><strong class="text-ink">${escapeHtml(info.gemini_model || 'default')}</strong></div>
+                    <div class="flex justify-between py-1 border-b border-line"><span>Whisper Model</span><strong class="text-ink">${escapeHtml(info.whisper_model || 'base')} (${info.whisper_loaded ? 'loaded' : 'standby'})</strong></div>
+                    <div class="flex justify-between py-1 border-b border-line"><span>Active Jobs</span><strong class="text-ink">${escapeHtml(info.active_jobs ?? 0)}</strong></div>
+                    <div class="flex justify-between py-1"><span>Free Disk Space</span><strong class="text-ink">${info.disk_free_mb != null ? `${escapeHtml(info.disk_free_mb)} MB` : 'Unknown'}</strong></div>
+                `;
+            } catch {
+                body.innerHTML = '<p class="text-ink-muted">Unable to reach backend health endpoint.</p>';
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal('settings-modal');
+                closeModal('shortcuts-modal');
+                return;
+            }
+            if (!(e.ctrlKey || e.metaKey)) return;
+            if (e.key === '1') { e.preventDefault(); switchView('workspace'); }
+            else if (e.key === '2') { e.preventDefault(); switchView('meetings'); }
+            else if (e.key === '3') { e.preventDefault(); switchView('docs'); }
+            else if (e.key === '4') { e.preventDefault(); switchView('writing'); }
+            else if (e.key === '5') { e.preventDefault(); switchView('quiz'); }
+            else if (e.key === '/') {
+                e.preventDefault();
+                document.getElementById('library-search')?.focus();
+            } else if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+                e.preventDefault();
+                openShortcutsModal();
+            }
+        });
+
+        syncThemeButton();
+        loadRecentWork();
+    
+</script>
+    <script src="/quiz.js" defer></script>
+    <script src="/workspace.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+flask
+flask-cors
+streamlit
+openai-whisper
+google-genai
+python-dotenv
+pydantic
+requests
+reportlab
+pypdf
+youtube-transcript-api
