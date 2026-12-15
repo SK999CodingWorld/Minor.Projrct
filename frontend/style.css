@@ -1982,5 +1982,19 @@ body {
 .demo-switch-copy #demo-workspace-state{margin:4px 0 0;color:var(--accent);font-size:10.5px;line-height:1.45}
 .demo-switch-button{flex:none;padding:9px 13px;border:0;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;cursor:pointer}
 .demo-switch-button:hover{background:var(--accent-hover)}
+.demo-workspace-actions{display:flex;flex:0 0 100%;flex-wrap:wrap;gap:7px;padding:2px 0 0 52px}
+.demo-workspace-actions button{min-height:32px;padding:6px 10px;border:1px solid var(--accent-tint-strong);border-radius:8px;background:var(--surface);color:var(--accent);font-size:10.5px;font-weight:650;cursor:pointer}
+.demo-workspace-actions button:hover{background:var(--accent-tint)}
+.demo-quiz-panel{padding:20px;border:1px solid var(--accent-tint-strong);border-radius:var(--radius-lg);background:linear-gradient(145deg,var(--surface),var(--accent-tint))}
+.demo-quiz-top,.demo-quiz-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.demo-quiz-panel h2{margin:16px 0;font-size:20px;color:var(--ink)}
+.demo-quiz-options{display:grid;gap:8px;max-width:640px}
+.demo-quiz-option{padding:11px 13px;text-align:left;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--ink);font-size:13px;cursor:pointer}
+.demo-quiz-option:hover:not(:disabled){border-color:var(--accent);background:var(--accent-tint)}
+.demo-quiz-option.is-correct{border-color:#5b9869;background:#e7f2df;color:#245f3c}
+.demo-quiz-option.is-incorrect{border-color:#d48b7c;background:#faece8;color:#8a3e34}
+.demo-quiz-feedback{min-height:22px;margin:12px 0;color:var(--ink);font-size:12px;line-height:1.5}
+.demo-quiz-note{margin:12px 0 0;color:var(--ink-muted);font-size:10.5px}
+@media(max-width:600px){.demo-workspace-actions{padding-left:0}.demo-quiz-panel{padding:15px}}
 @media(max-width:600px){.demo-workspace-switch{align-items:flex-start;flex-wrap:wrap}.demo-switch-icon{width:34px;height:34px}.demo-switch-copy{flex-basis:calc(100% - 52px)}.demo-switch-button{margin-left:48px}}
 [data-theme="dark"] .demo-switch-button{color:#fff}

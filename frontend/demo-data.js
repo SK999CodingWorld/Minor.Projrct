@@ -78,6 +78,100 @@
         ];
     }
 
+    const sampleQuestions = [
+        { text: 'Which learning approach uses labeled examples?', choices: ['Supervised learning', 'Clustering', 'Reinforcement learning'], answer: 0, why: 'Supervised learning learns from examples paired with known labels.' },
+        { text: 'What feedback helps a reinforcement learning agent improve?', choices: ['Rewards from actions', 'A list of labels', 'A fixed cluster count'], answer: 0, why: 'The agent uses rewards or penalties after actions in its environment.' },
+        { text: 'Which task can reveal groups in unlabeled data?', choices: ['Classification', 'Clustering', 'Regression'], answer: 1, why: 'Clustering groups similar examples without requiring target labels.' },
+    ];
+    let quizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+
+    function renderDemoQuestion() {
+        const question = sampleQuestions[quizIndex];
+        const progress = document.getElementById('demo-quiz-progress');
+        const title = document.getElementById('demo-quiz-question');
+        const options = document.getElementById('demo-quiz-options');
+        const feedback = document.getElementById('demo-quiz-feedback');
+        const next = document.getElementById('demo-quiz-next');
+        const restart = document.getElementById('demo-quiz-restart');
+        if (!title || !options) return;
+        quizAnswered = false;
+        progress.textContent = `Question ${quizIndex + 1} of ${sampleQuestions.length}`;
+        title.textContent = question.text;
+        feedback.textContent = '';
+        next.classList.remove('hidden'); next.disabled = true; restart.classList.add('hidden');
+        options.replaceChildren();
+        question.choices.forEach((choice, index) => {
+            const button = document.createElement('button');
+            button.type = 'button'; button.className = 'demo-quiz-option'; button.textContent = choice;
+            button.addEventListener('click', () => {
+                if (quizAnswered) return;
+                quizAnswered = true;
+                const correct = index === question.answer;
+                if (correct) quizScore += 1;
+                Array.from(options.children).forEach((item, itemIndex) => {
+                    item.disabled = true;
+                    if (itemIndex === question.answer) item.classList.add('is-correct');
+                    else if (itemIndex === index) item.classList.add('is-incorrect');
+                });
+                feedback.textContent = `${correct ? 'Correct.' : 'Not quite.'} ${question.why}`;
+                next.disabled = false;
+            });
+            options.appendChild(button);
+        });
+    }
+
+    window.startDemoQuiz = function () {
+        quizIndex = 0; quizScore = 0;
+        const panel = document.getElementById('demo-quiz-panel');
+        panel?.classList.remove('hidden');
+        renderDemoQuestion();
+    };
+    window.nextDemoQuizQuestion = function () {
+        if (!quizAnswered) return;
+        quizIndex += 1;
+        if (quizIndex >= sampleQuestions.length) {
+            document.getElementById('demo-quiz-progress').textContent = 'Sample complete';
+            document.getElementById('demo-quiz-question').textContent = `You got ${quizScore} of ${sampleQuestions.length} right.`;
+            document.getElementById('demo-quiz-options').replaceChildren();
+            document.getElementById('demo-quiz-feedback').textContent = 'Try again to review the concepts. This sample score is not saved.';
+            document.getElementById('demo-quiz-next').classList.add('hidden');
+            document.getElementById('demo-quiz-restart').classList.remove('hidden');
+            return;
+        }
+        renderDemoQuestion();
+    };
+    window.closeDemoQuiz = function () { document.getElementById('demo-quiz-panel')?.classList.add('hidden'); };
+
+    window.loadDemoWorkflow = async function (kind) {
+        if (!window.isDemoWorkspaceActive()) window.toggleDemoWorkspace(true);
+        if (kind === 'meeting') {
+            enterWorkspace('meetings'); loadSampleMeetingAudio();
+            showToast('Sample transcript loaded. Choose Analyze to run your configured backend.', 'info');
+        } else if (kind === 'document') {
+            enterWorkspace('docs'); loadSampleDocText();
+            showToast('Sample lecture notes loaded. Choose Analyze to run your configured backend.', 'info');
+        } else if (kind === 'flashcards') {
+            enterWorkspace('docs'); await viewHistoricalNote('demo_machine_learning'); openStudyTab('cards');
+        } else if (kind === 'quiz') {
+            enterWorkspace('quiz'); window.startDemoQuiz();
+        } else if (kind === 'writing') {
+            enterWorkspace('writing'); setZeroGptTool('paraphrase'); loadZeroGptSample();
+            document.getElementById('zg-output-content').textContent = 'Clear documentation and open feedback help teams stay aligned and deliver lasting results.';
+            document.getElementById('zg-extra-meta').textContent = 'Built-in example · This preview is static and was not generated by AI.';
+            document.getElementById('zg-extra-meta').classList.remove('hidden');
+            document.getElementById('zg-results-card').classList.remove('hidden');
+            showToast('Loaded a sample writing input and example output.', 'info');
+        } else if (kind === 'insight') {
+            enterWorkspace('insight');
+            document.getElementById('teachback-input').value = 'Supervised learning finds a relationship between labeled examples and a target. Reinforcement learning instead improves actions using rewards.';
+            if (typeof renderMisconceptionRadar === 'function') renderMisconceptionRadar();
+            if (typeof renderConceptMap === 'function') renderConceptMap();
+            showToast('Learning Lab opened with sample quiz history and a teach-back example.', 'info');
+        }
+    };
+
     window.isDemoWorkspaceActive = function () {
         try { return localStorage.getItem(DEMO_FLAG) === 'on'; } catch { return false; }
     };
@@ -87,7 +181,9 @@
         try { localStorage.setItem(DEMO_FLAG, enabled ? 'on' : 'off'); } catch {}
         const button = document.getElementById('demo-workspace-toggle');
         const message = document.getElementById('demo-workspace-state');
+        const actions = document.getElementById('demo-workspace-actions');
         if (button) button.textContent = enabled ? 'Remove demo data' : 'Load demo workspace';
+        if (actions) actions.classList.toggle('hidden', !enabled);
         if (message) {
             message.classList.toggle('hidden', !enabled);
             message.textContent = enabled ? 'Demo workspace active · sample notes and quiz attempts are labeled Demo and stay separate from your saved work.' : '';
@@ -101,7 +197,9 @@
         const active = window.isDemoWorkspaceActive();
         const button = document.getElementById('demo-workspace-toggle');
         const message = document.getElementById('demo-workspace-state');
+        const actions = document.getElementById('demo-workspace-actions');
         if (button) button.textContent = active ? 'Remove demo data' : 'Load demo workspace';
+        if (actions) actions.classList.toggle('hidden', !active);
         if (active && message) {
             message.classList.remove('hidden');
             message.textContent = 'Demo workspace active · sample notes and quiz attempts are labeled Demo and stay separate from your saved work.';
