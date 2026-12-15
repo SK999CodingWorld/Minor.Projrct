@@ -102,7 +102,7 @@ function readStoredQuizHistory() {
 
 function readQuizHistory() {
     const saved = readStoredQuizHistory();
-    if (typeof window.isDemoWorkspaceActive === 'function' && window.isDemoWorkspaceActive()
+    if (typeof window !== 'undefined' && typeof window.isDemoWorkspaceActive === 'function' && window.isDemoWorkspaceActive()
         && typeof window.getDemoQuizAttempts === 'function') {
         return [...window.getDemoQuizAttempts(), ...saved];
     }
@@ -150,8 +150,8 @@ function renderQuizHistory() {
     renderQuizAnalytics(attempts);
     if (!attempts.length) {
         root.append(quizElement('p', 'Your completed quizzes will appear here.', 'text-xs text-ink-muted'));
-        if (typeof window.renderMisconceptionRadar === 'function') window.renderMisconceptionRadar();
-        if (typeof window.renderConceptMap === 'function') window.renderConceptMap();
+        if (typeof window !== 'undefined' && typeof window.renderMisconceptionRadar === 'function') window.renderMisconceptionRadar();
+        if (typeof window !== 'undefined' && typeof window.renderConceptMap === 'function') window.renderConceptMap();
         return;
     }
     attempts.forEach(attempt => {
@@ -171,8 +171,8 @@ function renderQuizHistory() {
         card.append(heading, meta, action);
         root.append(card);
     });
-    if (typeof window.renderMisconceptionRadar === 'function') window.renderMisconceptionRadar();
-    if (typeof window.renderConceptMap === 'function') window.renderConceptMap();
+    if (typeof window !== 'undefined' && typeof window.renderMisconceptionRadar === 'function') window.renderMisconceptionRadar();
+    if (typeof window !== 'undefined' && typeof window.renderConceptMap === 'function') window.renderConceptMap();
 }
 
 function loadSavedQuizNotes() {
