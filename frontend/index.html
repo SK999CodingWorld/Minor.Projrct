@@ -271,6 +271,7 @@
                 <!-- ============================================================== -->
                 <div id="view-workspace" class="space-y-6 max-w-6xl mx-auto">
                     <div class="workspace-heading dashboard-hero"><div><p class="eyebrow">YOUR NEXT STEP</p><h1>Make room for<br><em>clear thinking.</em></h1><p class="page-description">Turn a conversation or document into something you can use.</p></div><figure class="workspace-art workspace-art--overview"><img src="assets/overview-audio-notes.png" alt="An audio waveform becoming organized notes"></figure><div class="edition-mark"><span>NOTES AGENT</span><span>Capture. Understand. Recall.</span></div></div>
+                    <section class="demo-workspace-switch" aria-label="Demo workspace data"><div class="demo-switch-icon" aria-hidden="true">✦</div><div class="demo-switch-copy"><strong>Want to see how Notes Agent works?</strong><span>Load sample notes, meeting actions, quiz results, and topic insights.</span><p id="demo-workspace-state" class="hidden" role="status" aria-live="polite"></p></div><button id="demo-workspace-toggle" class="demo-switch-button" type="button" onclick="toggleDemoWorkspace()">Load demo workspace</button></section>
                     <div class="workbench">
                         <section class="start-panel"><div class="section-heading"><h2>Quick Actions</h2><span>Pick up where you left off</span></div>
                             <button class="task-row" onclick="switchView('meetings')"><span class="task-icon" aria-hidden="true">◉</span><span class="task-copy"><strong>Record a meeting</strong><span>Upload audio, video, or a transcript</span></span><span class="task-shortcut">MEETINGS</span></button>
@@ -2240,6 +2241,12 @@ function switchView(viewName) {
                 const dateStr = n.created_at ? new Date(n.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'Recent';
                 const typeLabel = n.mode === 'class' ? 'PDF & Document' : 'Meeting & Video';
                 const tagChips = (n.tags || []).map(t => `<span class="tag-pill" style="padding:1px 7px;font-size:10px;">#${escapeHtml(t)}</span>`).join('');
+                const noteActions = n.is_demo
+                    ? `<button onclick="viewHistoricalNote('${escapeHtml(n.id)}')" title="Open demo note" class="text-ink-muted hover:text-accent font-medium">View demo</button>`
+                    : `<button onclick="viewHistoricalNote('${escapeHtml(n.id)}')" title="View Note" class="text-ink-muted hover:text-accent font-medium">View</button>
+                       <a href="${API_URL}/export/${escapeHtml(n.id)}?format=pdf" title="Download PDF" class="text-ink-muted hover:text-accent font-medium">PDF</a>
+                       <a href="${API_URL}/export/${escapeHtml(n.id)}?format=md" title="Download Markdown" class="text-ink-muted hover:text-accent font-medium">MD</a>
+                       <button onclick="deleteHistoricalNote('${escapeHtml(n.id)}')" title="Delete Note" class="text-ink-faint hover:text-accent font-medium">Delete</button>`;
 
                 return `
                     <tr data-mode="${escapeHtml(n.mode)}" class="hover:bg-surface-muted transition font-mono">
@@ -2252,13 +2259,10 @@ function switchView(viewName) {
                         <td class="py-2.5 px-3 text-ink-muted">${typeLabel}</td>
                         <td class="py-2.5 px-3 text-ink-faint">${dateStr}</td>
                         <td class="py-2.5 px-3">
-                            <span class="px-2 py-0.5 rounded-tight text-[9px] font-mono font-bold bg-accent-tint text-accent">Saved</span>
+                            <span class="px-2 py-0.5 rounded-tight text-[9px] font-mono font-bold ${n.is_demo ? 'bg-amber-100 text-amber-800' : 'bg-accent-tint text-accent'}">${n.is_demo ? 'Demo' : 'Saved'}</span>
                         </td>
                         <td class="py-2.5 px-3 text-right space-x-2">
-                            <button onclick="viewHistoricalNote('${escapeHtml(n.id)}')" title="View Note" class="text-ink-muted hover:text-accent font-medium">View</button>
-                            <a href="${API_URL}/export/${escapeHtml(n.id)}?format=pdf" title="Download PDF" class="text-ink-muted hover:text-accent font-medium">PDF</a>
-                            <a href="${API_URL}/export/${escapeHtml(n.id)}?format=md" title="Download Markdown" class="text-ink-muted hover:text-accent font-medium">MD</a>
-                            <button onclick="deleteHistoricalNote('${escapeHtml(n.id)}')" title="Delete Note" class="text-ink-faint hover:text-accent font-medium">Delete</button>
+                            ${noteActions}
                         </td>
                     </tr>
                 `;
@@ -2283,20 +2287,29 @@ function switchView(viewName) {
         }
 
         async function loadRecentWork() {
+            const demoNotes = typeof window.isDemoWorkspaceActive === 'function' && window.isDemoWorkspaceActive()
+                && typeof window.getDemoSessions === 'function' ? window.getDemoSessions() : [];
             if (!API_URL) {
-                const tbody = document.getElementById('recent-work-tbody');
-                if (tbody) tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-ink-faint">Saved notes appear when a Flask backend is connected.</td></tr>';
+                allLibraryNotes = demoNotes;
+                renderedLibraryLimit = 50;
+                renderTagFilterBar();
+                renderLibraryRows();
                 return;
             }
             try {
                 const res = await apiFetch('/history');
-                if (!res.ok) return;
-                allLibraryNotes = await res.json();
+                if (!res.ok) throw new Error('Could not load saved notes.');
+                const notes = await res.json();
+                allLibraryNotes = [...demoNotes, ...(Array.isArray(notes) ? notes : [])];
                 renderedLibraryLimit = 50;
                 renderTagFilterBar();
                 renderLibraryRows();
             } catch (e) {
                 console.error("Failed to load history:", e);
+                allLibraryNotes = demoNotes;
+                renderedLibraryLimit = 50;
+                renderTagFilterBar();
+                renderLibraryRows();
             }
         }
 
@@ -2327,6 +2340,32 @@ function switchView(viewName) {
         }
 
         async function viewHistoricalNote(noteId) {
+            if (String(noteId).startsWith('demo_') && typeof window.getDemoSessions === 'function') {
+                const sample = window.getDemoSessions().find(note => note.id === noteId);
+                if (!sample) {
+                    showToast('That demo note is no longer available.', 'warning');
+                    return;
+                }
+                if (sample.mode === 'class') {
+                    currentNoteIds.docs = null;
+                    switchView('docs');
+                    if (typeof resetReaderSource === 'function') resetReaderSource();
+                    document.getElementById('doc-file').value = '';
+                    document.getElementById('doc-file-name').classList.add('hidden');
+                    document.getElementById('doc-text-input').value = sample.transcript || '';
+                    currentLoadedDocText = sample.transcript || '';
+                    if (typeof setSourceText === 'function') setSourceText(sample.transcript || '', sample.title);
+                    renderDocResults(sample.result || {});
+                } else {
+                    currentNoteIds.meetings = null;
+                    switchView('meetings');
+                    if (typeof clearLocalMedia === 'function') clearLocalMedia();
+                    renderMeetingResults(sample.result || {}, sample.transcript || '');
+                    renderMeetingTags(sample.tags || []);
+                }
+                showToast('Demo note opened. It is sample content, not a saved session.', 'info');
+                return;
+            }
             try {
                 const res = await apiFetch(`/history/${noteId}`);
                 if (!res.ok) throw new Error("Note not found");
@@ -2357,6 +2396,10 @@ function switchView(viewName) {
         }
 
         async function deleteHistoricalNote(noteId) {
+            if (String(noteId).startsWith('demo_')) {
+                showToast('Demo entries are examples. Use Remove demo data on Home to hide them.', 'info');
+                return;
+            }
             if (!window.confirm("Are you sure you want to delete this note from your library?")) return;
             try {
                 const res = await apiFetch(`/history/${noteId}`, { method: 'DELETE' });
@@ -2453,6 +2496,7 @@ function switchView(viewName) {
         loadRecentWork();
     
 </script>
+    <script src="demo-data.js" defer></script>
     <script src="quiz.js" defer></script>
     <script src="workspace.js" defer></script>
     <script src="learning-lab.js" defer></script>

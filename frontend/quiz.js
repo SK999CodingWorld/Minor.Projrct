@@ -90,7 +90,7 @@ function renderQuizAnalytics(attempts) {
     });
 }
 
-function readQuizHistory() {
+function readStoredQuizHistory() {
     if (typeof localStorage === 'undefined') return [];
     try {
         const saved = JSON.parse(localStorage.getItem(QUIZ_HISTORY_KEY) || '[]');
@@ -98,6 +98,15 @@ function readQuizHistory() {
     } catch {
         return [];
     }
+}
+
+function readQuizHistory() {
+    const saved = readStoredQuizHistory();
+    if (typeof window.isDemoWorkspaceActive === 'function' && window.isDemoWorkspaceActive()
+        && typeof window.getDemoQuizAttempts === 'function') {
+        return [...window.getDemoQuizAttempts(), ...saved];
+    }
+    return saved;
 }
 
 function saveQuizAttempt(session, quiz) {
@@ -124,7 +133,7 @@ function saveQuizAttempt(session, quiz) {
             elapsed_seconds: quiz.startedAt ? Math.max(0, Math.round((Date.now() - quiz.startedAt) / 1000)) : 0,
             timed_out: Boolean(quiz.timedOut),
         };
-        const attempts = [attempt, ...readQuizHistory()].slice(0, QUIZ_HISTORY_LIMIT);
+        const attempts = [attempt, ...readStoredQuizHistory()].slice(0, QUIZ_HISTORY_LIMIT);
         localStorage.setItem(QUIZ_HISTORY_KEY, JSON.stringify(attempts));
         quiz.historySaved = true;
         renderQuizHistory();
@@ -148,6 +157,7 @@ function renderQuizHistory() {
     attempts.forEach(attempt => {
         const card = quizElement('article', '', 'border border-line rounded-tight p-4 space-y-3');
         const heading = quizElement('h3', attempt.topic || 'Untitled topic', 'text-sm font-semibold text-ink');
+        if (attempt.is_demo) heading.append(quizElement('span', 'DEMO', 'ml-2 px-2 py-0.5 rounded-full text-[9px] font-mono font-bold bg-amber-100 text-amber-800'));
         const date = new Date(attempt.created_at);
         const dateLabel = Number.isNaN(date.getTime()) ? 'Date unavailable' : date.toLocaleString();
         const meta = quizElement('p', `${attempt.score ?? 0}/${attempt.total ?? attempt.questions.length} correct · ${dateLabel} · ${attempt.source === 'document' ? 'Document' : 'Topic'}`,
