@@ -11,7 +11,8 @@ The repository includes `.github/workflows/pages.yml`. It publishes only the `fr
 
 1. In the repository, open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
 2. To enable API features, host the Flask backend separately and add a repository Actions variable named `NOTES_AGENT_API_BASE_URL` with the backend origin, for example `https://api.example.com` (no `/api` suffix).
-3. Push a change under `frontend/` to `main`, or run **Deploy frontend to GitHub Pages** from the Actions tab.
+3. On that backend, set `CORS_ALLOWED_ORIGINS` to the exact frontend origin, such as `https://sk999codingworld.github.io`. For local use, the default allows only `http://127.0.0.1:5000` and `http://localhost:5000`.
+4. Push a change under `frontend/` to `main`, or run **Deploy frontend to GitHub Pages** from the Actions tab.
 
 If `NOTES_AGENT_API_BASE_URL` is unset, Pages publishes a static UI preview and displays that the backend is not configured. Uploads, AI tools, saved server notes, and saved-note quizzes need the Flask API. GitHub Pages cannot run this Python backend.
 
@@ -45,7 +46,7 @@ PDF/text ───────────────────────�
                                                                            └─> Markdown / PDF export
 ```
 
-The backend uses bounded background processing: up to three worker threads and ten admitted jobs. Job state is checkpointed in SQLite. Queued jobs and jobs with saved transcript text can resume after a restart; an interrupted audio job may need the source file again if transcription had not yet been checkpointed.
+The backend uses one web worker process with up to three background processing threads and ten admitted jobs. A single web process is required because live job state and event notifications are process-local. Job state is checkpointed in SQLite. Queued jobs and jobs with saved transcript text can resume after a restart; an interrupted audio job may need the source file again if transcription had not yet been checkpointed.
 
 ## Requirements
 
@@ -91,6 +92,16 @@ or:
 ```
 
 Then open <http://127.0.0.1:5000>. The normal server binds to loopback (`127.0.0.1`) and is intended for local use.
+
+## Run with Docker Compose
+
+Create `.env` from `.env.example`, set `GEMINI_API_KEY` if you want AI features, then run:
+
+```powershell
+docker compose up --build
+```
+
+Compose binds to `127.0.0.1:5000` and stores SQLite data in the `notes_data` named volume. The image excludes `.env`, local databases, uploads, logs, and the Python virtual environment through `.dockerignore`.
 
 For development, `.\dev_start.bat` runs the environment check and enables Flask's development reload behavior.
 

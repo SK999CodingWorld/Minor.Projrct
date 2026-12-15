@@ -2,10 +2,15 @@ services:
   notes-agent:
     build: .
     ports:
-      - "5000:5000"
+      - "127.0.0.1:5000:5000"
     env_file:
       - .env
+    environment:
+      NOTES_DB_PATH: /data/notes.db
     volumes:
-      - ./backend/notes.db:/app/backend/notes.db
       - ./backend/logs:/app/backend/logs
+      - notes_data:/data
     restart: unless-stopped
+
+volumes:
+  notes_data:

@@ -20,7 +20,10 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-from backend.config import UPLOAD_DIR, LOG_DIR, DB_PATH, GEMINI_API_KEY, GEMINI_MODEL, WHISPER_MODEL, ADMIN_TOKEN
+from backend.config import (
+    UPLOAD_DIR, LOG_DIR, DB_PATH, GEMINI_API_KEY, GEMINI_MODEL,
+    WHISPER_MODEL, ADMIN_TOKEN, CORS_ALLOWED_ORIGINS,
+)
 from backend.core.jobs import (
     start_job,
     get_job,
@@ -58,7 +61,7 @@ from backend.core.writing import (
 )
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/api/*": {"origins": CORS_ALLOWED_ORIGINS}})
 
 # Structured JSON logging to backend/logs/app.log
 _log_handler = logging.FileHandler(LOG_DIR / "app.log", encoding="utf-8")
@@ -157,6 +160,10 @@ recover_pending_jobs()
 @app.before_request
 def _track_request_start():
     g.request_start = time.perf_counter()
+    if request.path.startswith("/api/") and request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+        origin = request.headers.get("Origin")
+        if origin and origin.rstrip("/") not in CORS_ALLOWED_ORIGINS:
+            return jsonify({"error": "Requests from this website origin are not allowed."}), 403
 
 
 @app.after_request
@@ -202,7 +209,7 @@ def handle_unexpected_error(e):
     if isinstance(e, HTTPException):
         return jsonify({"error": e.description}), e.code
     app.logger.exception("Unhandled error")
-    return jsonify({"error": f"Internal server error: {str(e)}"}), 500
+    return jsonify({"error": "An internal server error occurred. Check the local server log for details."}), 500
 
 
 @app.route('/')
@@ -230,9 +237,19 @@ def serve_quiz_script():
     return send_file(ROOT_DIR / 'frontend' / 'quiz.js', mimetype='text/javascript')
 
 
+@app.route('/demo-data.js')
+def serve_demo_data_script():
+    return send_file(ROOT_DIR / 'frontend' / 'demo-data.js', mimetype='text/javascript')
+
+
 @app.route('/workspace.js')
 def serve_workspace_script():
     return send_file(ROOT_DIR / 'frontend' / 'workspace.js', mimetype='text/javascript')
+
+
+@app.route('/learning-lab.js')
+def serve_learning_lab_script():
+    return send_file(ROOT_DIR / 'frontend' / 'learning-lab.js', mimetype='text/javascript')
 
 
 @app.route('/api/health', methods=['GET'])
@@ -445,7 +462,8 @@ def get_history_route():
     try:
         return jsonify(list_notes()), 200
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        app.logger.exception("Could not load note history")
+        return jsonify({"error": "Could not load note history. Check the local server log for details."}), 500
 
 
 @app.route('/api/history/<note_id>', methods=['GET'])
@@ -505,7 +523,8 @@ def delete_history_route(note_id):
         delete_note(note_id)
         return jsonify({"status": "deleted", "id": note_id}), 200
     except Exception as e:
-        return jsonify({"error": str(e)}), 500
+        app.logger.exception("Could not delete saved note")
+        return jsonify({"error": "Could not delete the saved note. Check the local server log for details."}), 500
 
 
 # ----------------- Exporter API (PDF & Markdown) -----------------
@@ -530,7 +549,8 @@ def export_note_route(note_id):
                 download_name=f"{safe_title}_{note_id[:8]}.pdf"
             )
         except Exception as e:
-            return jsonify({"error": f"PDF export failed: {str(e)}"}), 500
+            app.logger.exception("PDF note export failed")
+            return jsonify({"error": "PDF export failed. Check the local server log for details."}), 500
     else:
         md_text = to_markdown(result_data)
         return send_file(
