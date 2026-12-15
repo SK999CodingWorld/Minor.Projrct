@@ -87,7 +87,7 @@
         </section>
         <section class="login-side">
             <div class="login-card">
-                <div class="login-card-heading">
+                <div id="login-card-heading" class="login-card-heading">
                     <p class="eyebrow">WELCOME BACK</p>
                     <h2 id="login-title">Sign in to Notes Agent</h2>
                     <p>Pick up where your learning left off.</p>
@@ -99,10 +99,27 @@
                     <div class="login-password-field"><input id="login-password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required><button type="button" id="login-password-toggle" aria-label="Show password" aria-pressed="false" onclick="toggleLoginPassword()">Show</button></div>
                     <button class="login-submit" type="submit">Sign in <span aria-hidden="true">→</span></button>
                     <p id="login-status" class="login-status" role="status" aria-live="polite"></p>
+                    <p class="account-switch-row">New to Notes Agent? <button type="button" class="account-switch-button" onclick="showSignupForm()">Create an account</button></p>
                 </form>
+                <section id="signup-panel" class="signup-panel hidden" aria-labelledby="signup-title">
+                    <div class="signup-heading"><p class="eyebrow">START YOUR STUDY SPACE</p><h2 id="signup-title">Create your account</h2><p>Set up a personal Notes Agent profile.</p></div>
+                    <form id="signup-form" class="login-form" onsubmit="handleSignupSubmit(event)">
+                        <label for="signup-name">Full name</label>
+                        <input id="signup-name" name="name" type="text" autocomplete="name" maxlength="100" placeholder="Your name" required>
+                        <label for="signup-email">Email address</label>
+                        <input id="signup-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+                        <label for="signup-password">Password</label>
+                        <input id="signup-password" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="At least 8 characters" required>
+                        <label for="signup-confirm-password">Confirm password</label>
+                        <input id="signup-confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="8" placeholder="Re-enter your password" required>
+                        <button class="login-submit" type="submit">Create account <span aria-hidden="true">→</span></button>
+                        <p id="signup-status" class="login-status" role="status" aria-live="polite"></p>
+                        <p class="account-switch-row">Already have an account? <button type="button" class="account-switch-button" onclick="showSigninForm()">Sign in</button></p>
+                    </form>
+                </section>
                 <div class="login-divider"><span>OR</span></div>
                 <button class="login-preview" type="button" onclick="enterWorkspace()">Open local workspace</button>
-                <p class="login-preview-note">Local preview mode. Account sign-in is not connected yet.</p>
+                <p class="login-preview-note">Preview mode · Sign-in and account creation are not connected.</p>
                 <p class="login-privacy"><span aria-hidden="true">▣</span> Your notes are stored on this device.</p>
             </div>
             <footer class="login-footer"><span>Notes Agent</span><button type="button" onclick="openLandingPage()">About this workspace</button></footer>
@@ -1021,7 +1038,38 @@
 
         function handleLoginSubmit(event) {
             event.preventDefault();
-            showLoginNotice('Account sign-in is not connected in this local build. Open the local workspace to continue.');
+            showLoginNotice('Sign-in is not connected in this preview. Your password was not sent or saved. Use Open local workspace to continue.');
+        }
+
+        function showSignupForm() {
+            document.body.classList.remove('overflow-hidden', 'h-screen');
+            document.getElementById('login-card-heading').classList.add('hidden');
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('signup-panel').classList.remove('hidden');
+            document.getElementById('signup-email').value = document.getElementById('login-email').value;
+            document.getElementById('signup-status').textContent = '';
+            document.getElementById('signup-name').focus({ preventScroll: true });
+        }
+
+        function showSigninForm() {
+            document.getElementById('signup-panel').classList.add('hidden');
+            document.getElementById('login-card-heading').classList.remove('hidden');
+            document.getElementById('login-form').classList.remove('hidden');
+            document.getElementById('login-status').textContent = '';
+            document.getElementById('login-email').focus({ preventScroll: true });
+        }
+
+        function handleSignupSubmit(event) {
+            event.preventDefault();
+            const password = document.getElementById('signup-password').value;
+            const confirmation = document.getElementById('signup-confirm-password').value;
+            const status = document.getElementById('signup-status');
+            if (password !== confirmation) {
+                status.textContent = 'Those passwords do not match. Please check and try again.';
+                document.getElementById('signup-confirm-password').focus({ preventScroll: true });
+                return;
+            }
+            status.textContent = 'Account creation is not connected in this preview. Your password was not sent or saved. Use Open local workspace to continue.';
         }
 
         function showLoginNotice(message) {

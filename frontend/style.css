@@ -1947,3 +1947,16 @@ body {
   .brand-lockup--login img{width:100%;height:100%;object-fit:contain}
   .brand-lockup--nav{width:112px}
 }
+
+
+.account-switch-row{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:5px;margin:8px 0 0;color:var(--ink-muted);font-size:12px;text-align:center}
+.account-switch-button{min-height:32px!important;padding:4px 6px;border:0;background:transparent;color:var(--accent);font-size:12px;font-weight:700;cursor:pointer}
+.account-switch-button:hover{text-decoration:underline}
+.signup-heading{margin:0 0 20px}
+.signup-heading .eyebrow{margin:0 0 8px}
+.signup-heading h2{margin:0 0 7px;font-family:'DM Sans',sans-serif;font-size:25px;font-weight:650;letter-spacing:-.8px;color:var(--ink)}
+.signup-heading>p:last-child{margin:0;color:var(--ink-muted);font-size:13px}
+.signup-panel .login-form{gap:7px}
+.signup-panel .login-form>label{margin-top:3px}
+.signup-panel .login-status{min-height:32px}
+@media(max-width:760px){.signup-heading h2{font-size:23px}.login-side:has(.signup-panel:not(.hidden)){justify-content:flex-start}}
