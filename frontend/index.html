@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
     <title>Notes Agent — A little more clarity</title>
+    <link rel="icon" type="image/png" href="assets/notes-agent-emblem.png">
     
     <!-- Google Fonts: DM Sans, Newsreader, DM Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,7 +76,7 @@
     <!-- ============================================================== -->
     <main id="view-login" class="login-screen" aria-labelledby="login-title">
         <section class="login-story">
-            <a class="login-wordmark" href="#" onclick="openLandingPage();return false" aria-label="Notes Agent home"><span class="login-brand-glyph">n.</span><span>Notes Agent</span></a>
+            <a class="login-wordmark" href="#" onclick="openLandingPage();return false" aria-label="Notes Agent home"><picture class="brand-lockup brand-lockup--login"><source media="(max-width: 760px)" srcset="assets/notes-agent-emblem.png"><img src="assets/notes-agent-logo.png" alt="Notes Agent — Your Intelligent Study Workspace"></picture></a>
             <div class="login-story-copy">
                 <p class="login-kicker">YOUR KNOWLEDGE WORKSPACE</p>
                 <h1>Keep the ideas<br><em>that move you forward.</em></h1>
@@ -112,7 +113,7 @@
     <!-- GIGACHAD AI ANIMATED LANDING PAGE (Pure Clean Light Mode)      -->
     <!-- ============================================================== -->
     <div id="view-landing" class="hidden">
-        <nav class="intro-nav"><a class="wordmark" href="#" onclick="enterWorkspace();return false"><span class="brand-glyph">n.</span> Notes Agent</a><button class="quiet-button" onclick="enterWorkspace()">Open workspace</button></nav>
+        <nav class="intro-nav"><a class="wordmark" href="#" onclick="enterWorkspace();return false" aria-label="Notes Agent home"><img class="brand-lockup brand-lockup--nav" src="assets/notes-agent-logo.png" alt="Notes Agent — Your Intelligent Study Workspace"></a><button class="quiet-button" onclick="enterWorkspace()">Open workspace</button></nav>
         <main class="intro-layout">
             <section class="intro-copy"><p class="eyebrow">LESS REWINDING. MORE UNDERSTANDING.</p><h1>A little more<br><em>clarity.</em></h1><p class="intro-description">The useful parts of your meetings, lectures, and documents. Collected, connected, and ready for what comes next.</p><button class="primary-button" onclick="enterWorkspace()">Make room for good ideas</button><p class="intro-footnote">Recordings. Reading. Revision. One workspace.</p></section>
             <section class="example-sheet" aria-label="Illustrative meeting notes"><div class="sheet-meta"><span>MEETING NOTES / EXAMPLE</span><span>01</span></div><h2>From the conversation<br>to the next step.</h2><p class="sheet-summary">A place for the decisions you made,<br>and the details you don’t want to lose.</p><div class="sheet-divider"></div><p class="eyebrow">THE TAKEAWAYS</p><div class="sheet-item"><span class="sheet-number">01</span><div><strong>The decision</strong><p>What was agreed, in plain language.</p></div></div><div class="sheet-item"><span class="sheet-number">02</span><div><strong>The next step</strong><p>A task, an owner, and a deadline.</p></div></div><div class="sheet-item"><span class="sheet-number">03</span><div><strong>The open question</strong><p>What still needs another conversation.</p></div></div><div class="sheet-footer">A conversation, made useful.</div></section>
@@ -128,10 +129,8 @@
                 <!-- Brand Logo (Click to return to About Notes Agent) -->
                 <div class="px-5 py-4 flex items-center justify-between border-b border-line">
                     <button onclick="openLandingPage()" class="flex items-center gap-2.5 text-left group">
-                        <div class="w-7 h-7 rounded-tight bg-canvas border border-line flex items-center justify-center text-accent shadow-sm" style="background:var(--accent)!important;border:none!important;">
-                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
-                            </svg>
+                        <div class="sidebar-brand-icon rounded-tight bg-canvas border border-line flex items-center justify-center shadow-sm" style="background:var(--accent)!important;border:none!important;">
+                            <img src="assets/notes-agent-emblem.png" alt="" width="40" height="36">
                         </div>
                         <div>
                             <h1 class="text-xs font-bold text-ink tracking-tight font-sans">Notes Agent</h1>
