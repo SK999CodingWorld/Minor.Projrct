@@ -56,6 +56,16 @@ The backend uses one web worker process with up to three background processing t
 - A Google Gemini API key for AI summaries, document Q&A, quizzes, and writing tools
 - Node.js is optional and only needed for the JavaScript quiz check
 
+## Run checks
+
+Install the development dependencies in the active virtual environment, then run:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest tests -q
+node tests/test_quiz_frontend.cjs
+```
+
 ## Run locally on Windows
 
 Open PowerShell in the project root:
