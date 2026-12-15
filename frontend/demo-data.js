@@ -79,9 +79,9 @@
     }
 
     const sampleQuestions = [
-        { text: 'Which learning approach uses labeled examples?', choices: ['Supervised learning', 'Clustering', 'Reinforcement learning'], answer: 0, why: 'Supervised learning learns from examples paired with known labels.' },
-        { text: 'What feedback helps a reinforcement learning agent improve?', choices: ['Rewards from actions', 'A list of labels', 'A fixed cluster count'], answer: 0, why: 'The agent uses rewards or penalties after actions in its environment.' },
-        { text: 'Which task can reveal groups in unlabeled data?', choices: ['Classification', 'Clustering', 'Regression'], answer: 1, why: 'Clustering groups similar examples without requiring target labels.' },
+        { text: 'Which learning approach uses labeled examples?', choices: ['Supervised learning', 'Clustering', 'Reinforcement learning'], answer: 0, why: 'Supervised learning learns from examples paired with known labels.', wrong: ['','Clustering discovers structure without supplied labels.','Reinforcement learning learns through actions and rewards.'] },
+        { text: 'What feedback helps a reinforcement learning agent improve?', choices: ['Rewards from actions', 'A list of labels', 'A fixed cluster count'], answer: 0, why: 'The agent uses rewards or penalties after actions in its environment.', wrong: ['','A list of labels is used for supervised learning.','A cluster count can configure a clustering task, but it is not feedback.'] },
+        { text: 'Which task can reveal groups in unlabeled data?', choices: ['Classification', 'Clustering', 'Regression'], answer: 1, why: 'Clustering groups similar examples without requiring target labels.', wrong: ['Classification predicts a known category for each example.','','Regression estimates a numeric target value.'] },
     ];
     let quizIndex = 0;
     let quizScore = 0;
@@ -95,12 +95,16 @@
         const feedback = document.getElementById('demo-quiz-feedback');
         const next = document.getElementById('demo-quiz-next');
         const restart = document.getElementById('demo-quiz-restart');
+        const whyButton = document.getElementById('demo-quiz-why-button');
+        const whyPanel = document.getElementById('demo-quiz-why-panel');
         if (!title || !options) return;
         quizAnswered = false;
         progress.textContent = `Question ${quizIndex + 1} of ${sampleQuestions.length}`;
         title.textContent = question.text;
         feedback.textContent = '';
         next.classList.remove('hidden'); next.disabled = true; restart.classList.add('hidden');
+        whyButton.classList.add('hidden'); whyButton.setAttribute('aria-expanded', 'false');
+        whyPanel.classList.add('hidden'); whyPanel.replaceChildren();
         options.replaceChildren();
         question.choices.forEach((choice, index) => {
             const button = document.createElement('button');
@@ -116,6 +120,13 @@
                     else if (itemIndex === index) item.classList.add('is-incorrect');
                 });
                 feedback.textContent = `${correct ? 'Correct.' : 'Not quite.'} ${question.why}`;
+                question.choices.forEach((choice, choiceIndex) => {
+                    if (choiceIndex === question.answer) return;
+                    const line = document.createElement('p');
+                    line.textContent = `${choice}: ${question.wrong[choiceIndex]}`;
+                    whyPanel.appendChild(line);
+                });
+                whyButton.classList.remove('hidden');
                 next.disabled = false;
             });
             options.appendChild(button);
@@ -143,15 +154,28 @@
         renderDemoQuestion();
     };
     window.closeDemoQuiz = function () { document.getElementById('demo-quiz-panel')?.classList.add('hidden'); };
+    window.toggleDemoQuizWhy = function () {
+        const button = document.getElementById('demo-quiz-why-button');
+        const panel = document.getElementById('demo-quiz-why-panel');
+        const expanded = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(expanded));
+        button.querySelector('span').textContent = expanded ? '−' : '＋';
+        panel.classList.toggle('hidden', !expanded);
+    };
 
     window.loadDemoWorkflow = async function (kind) {
         if (!window.isDemoWorkspaceActive()) window.toggleDemoWorkspace(true);
         if (kind === 'meeting') {
-            enterWorkspace('meetings'); loadSampleMeetingAudio();
-            showToast('Sample transcript loaded. Choose Analyze to run your configured backend.', 'info');
+            const sample = window.getDemoSessions().find(note => note.id === 'demo_project_sync');
+            await viewHistoricalNote(sample.id);
+            document.getElementById('meeting-text-input').value = sample.transcript;
+            showToast('Sample meeting transcript and finished notes are ready to explore.', 'info');
         } else if (kind === 'document') {
-            enterWorkspace('docs'); loadSampleDocText();
-            showToast('Sample lecture notes loaded. Choose Analyze to run your configured backend.', 'info');
+            const sample = window.getDemoSessions().find(note => note.id === 'demo_machine_learning');
+            await viewHistoricalNote(sample.id);
+            document.getElementById('doc-text-input').value = sample.transcript;
+            document.getElementById('doc-text-input').dispatchEvent(new Event('input', { bubbles: true }));
+            showToast('Sample document and finished study notes are ready to explore.', 'info');
         } else if (kind === 'flashcards') {
             enterWorkspace('docs'); await viewHistoricalNote('demo_machine_learning'); openStudyTab('cards');
         } else if (kind === 'quiz') {
@@ -169,6 +193,8 @@
             if (typeof renderMisconceptionRadar === 'function') renderMisconceptionRadar();
             if (typeof renderConceptMap === 'function') renderConceptMap();
             showToast('Learning Lab opened with sample quiz history and a teach-back example.', 'info');
+        } else {
+            showToast('Choose a demo feature from the tour panel.', 'info');
         }
     };
 
@@ -182,7 +208,7 @@
         const button = document.getElementById('demo-workspace-toggle');
         const message = document.getElementById('demo-workspace-state');
         const actions = document.getElementById('demo-workspace-actions');
-        if (button) button.textContent = enabled ? 'Remove demo data' : 'Load demo workspace';
+        if (button) button.innerHTML = enabled ? 'Hide demo data <span aria-hidden="true">×</span>' : 'Explore the demo <span aria-hidden="true">→</span>';
         if (actions) actions.classList.toggle('hidden', !enabled);
         if (message) {
             message.classList.toggle('hidden', !enabled);
@@ -198,7 +224,7 @@
         const button = document.getElementById('demo-workspace-toggle');
         const message = document.getElementById('demo-workspace-state');
         const actions = document.getElementById('demo-workspace-actions');
-        if (button) button.textContent = active ? 'Remove demo data' : 'Load demo workspace';
+        if (button) button.innerHTML = active ? 'Hide demo data <span aria-hidden="true">×</span>' : 'Explore the demo <span aria-hidden="true">→</span>';
         if (actions) actions.classList.toggle('hidden', !active);
         if (active && message) {
             message.classList.remove('hidden');
