@@ -31,7 +31,7 @@ The backend currently has no user authentication or multi-user ownership. Do not
 
 ## Sign-in screen
 
-The sign-in and create-account screens are currently **front-end previews only**. The forms validate required fields and matching passwords, but no account is created and credentials are not sent or saved. Use **Open local workspace** to continue. Do not enter real account credentials. User accounts and access control have not been implemented.
+The sign-in and create-account screens are currently **front-end previews only**. The forms validate required fields and matching passwords, but no account is created and credentials are not sent or saved. Expand **Demo how sign-in and sign-up work** to try sample sign-in, account creation, and password-mismatch flows. These use placeholder values only. Use **Open local workspace** to continue. Do not enter real account credentials. User accounts and access control have not been implemented.
 
 ## Architecture
 

@@ -117,6 +117,16 @@
                         <p class="account-switch-row">Already have an account? <button type="button" class="account-switch-button" onclick="showSigninForm()">Sign in</button></p>
                     </form>
                 </section>
+                <details class="auth-demo">
+                    <summary>Demo how sign-in and sign-up work</summary>
+                    <p>Use the sample actions to see form validation and preview messages. Demo details are not sent or saved.</p>
+                    <div class="auth-demo-actions">
+                        <button type="button" onclick="runAuthDemo('signin')">Test sign-in</button>
+                        <button type="button" onclick="runAuthDemo('signup')">Test create account</button>
+                        <button type="button" onclick="runAuthDemo('mismatch')">Test password check</button>
+                    </div>
+                    <p id="auth-demo-result" class="auth-demo-result" role="status" aria-live="polite">Choose a demo to see the flow.</p>
+                </details>
                 <div class="login-divider"><span>OR</span></div>
                 <button class="login-preview" type="button" onclick="enterWorkspace()">Open local workspace</button>
                 <p class="login-preview-note">Preview mode · Sign-in and account creation are not connected.</p>
@@ -1070,6 +1080,27 @@
                 return;
             }
             status.textContent = 'Account creation is not connected in this preview. Your password was not sent or saved. Use Open local workspace to continue.';
+        }
+
+        function runAuthDemo(kind) {
+            const result = document.getElementById('auth-demo-result');
+            if (kind === 'signin') {
+                showSigninForm();
+                document.getElementById('login-email').value = 'learner@example.test';
+                document.getElementById('login-password').value = 'DemoOnly2026!';
+                document.getElementById('login-form').requestSubmit();
+                result.textContent = 'Sign-in demo complete: required fields pass, then the preview explains authentication is not connected.';
+                return;
+            }
+            showSignupForm();
+            document.getElementById('signup-name').value = 'Demo Learner';
+            document.getElementById('signup-email').value = 'learner@example.test';
+            document.getElementById('signup-password').value = 'DemoOnly2026!';
+            document.getElementById('signup-confirm-password').value = kind === 'mismatch' ? 'DifferentDemo2026!' : 'DemoOnly2026!';
+            document.getElementById('signup-form').requestSubmit();
+            result.textContent = kind === 'mismatch'
+                ? 'Password check demo complete: mismatched values are rejected before the preview account step.'
+                : 'Create-account demo complete: valid fields pass, then the preview explains account creation is not connected.';
         }
 
         function showLoginNotice(message) {
